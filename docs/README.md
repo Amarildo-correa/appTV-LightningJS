@@ -10,7 +10,6 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 | [fontes-blits-lightning3.md](fontes-blits-lightning3.md) | Mapa da documentação oficial, por assunto, com links do site e do GitHub (Markdown cru) |
 | [consulta-e-ferramentas-ia.md](consulta-e-ferramentas-ia.md) | Como consultar as docs nesta máquina (Context7, `gh`, `curl`) e o que existe (ou não) de IA/MCP/skills para LightningJS |
 | [ecossistema-e-versoes.md](ecossistema-e-versoes.md) | Pacotes npm, versões, o que é Lightning 2 × 3, SolidTV, RDK/Firebolt, e o que evitar |
-| [prompt-migracao-typescript.md](prompt-migracao-typescript.md) | Prompt usado na migração para TypeScript (já executada em 07/12/2026) e os cuidados que ele registra |
 
 ## Ordem de consulta recomendada
 
