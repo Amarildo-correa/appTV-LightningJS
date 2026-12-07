@@ -20,7 +20,7 @@ const ALVO_LEGADO = ['chrome >= 52']
  */
 const semFontesFonte = {
   name: 'read-on-tv:sem-fontes-fonte',
-  apply: /** @type {const} */ ('build'),
+  apply: 'build' as const,
   closeBundle() {
     const pasta = join('dist', 'fonts')
     for (const arquivo of readdirSync(pasta)) {
