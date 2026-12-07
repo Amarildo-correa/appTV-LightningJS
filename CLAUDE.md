@@ -12,6 +12,6 @@ Prioridade: desempenho em TV fraca. Navegador mínimo: **Chromium 52** (build le
 - Componentes: adapte de `lightning-js/blits-components` e `blits-example-app` (origem + Apache-2.0 no topo); nada de `@lightningjs/ui-components`.
 - Templates: sem `${...}` nem comentários HTML; tokens por `$$theme.get(...)`.
 - Sem APIs fora do Chrome 52 (`AbortController`, `Promise.allSettled`, `structuredClone`, `ResizeObserver`).
-- Pegadinhas do Blits: texto só faz layout com o pai em alpha > 0; o for-loop não reage a mutações dentro dos itens; cor/alpha não valem na raiz do template.
+- Pegadinhas do Blits: texto só faz layout com o pai em alpha > 0; o for-loop não reage a mutações dentro dos itens; cor/alpha não valem na raiz do template; `:show` e `:alpha.transition` no mesmo elemento quebram (ao voltar a true, o show copia o objeto da transição).
 - Testes e medições: só quando a lógica não basta para saber se funciona (comportamento que o código não garante, regra com borda numérica). Não meça FPS por ruído, não repita teste igual em outro emulador ou densidade, não invente verificação que o pedido não fez. Ajuste visual pequeno e claro: edite, faça o build e deixe o usuário conferir.
 - Comportamento e visual de referência: `disposable-base/docs/`; decisões e números em `docs/desempenho.md`.

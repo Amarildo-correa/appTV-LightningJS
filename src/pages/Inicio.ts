@@ -92,7 +92,7 @@ export default Blits.Component('Inicio', {
         />
         <Element w="1704" h="1080" clipping="true">
           <Element
-            :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto'"
+            :show="$cartaoEmFoco"
             y="307"
             w="760"
             h="392"
@@ -101,9 +101,8 @@ export default Blits.Component('Inicio', {
             <Element x="6" y="6" w="748" h="380" color="$$theme.get('cor.fundo')" />
           </Element>
           <Element
-            :show="$noInicio"
             :y.transition="{value: 150 - $linhaAtiva * 629, duration: $durNav, easing: 'ease-out'}"
-            :alpha.transition="{value: $alphaLinhas, duration: $durPiscaLinhas}"
+            :alpha.transition="{value: $alphaTrilhos, duration: $durPiscaLinhas}"
           >
             <Linha
               :for="(linha, index) in $linhas"
@@ -118,7 +117,7 @@ export default Blits.Component('Inicio', {
               :enxuta="$segurando"
             />
           </Element>
-          <Element :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto'" y="307">
+          <Element :show="$cartaoEmFoco" y="307">
             <Element w="760" h="6" color="$$theme.get('cor.foco')" />
             <Element y="386" w="760" h="6" color="$$theme.get('cor.foco')" />
             <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
@@ -190,6 +189,15 @@ export default Blits.Component('Inicio', {
       const linha = this.linhas[this.linhaAtiva]
       const item = linha && linha.itens[this.indiceAtivo]
       return item ? item.titulo : ''
+    },
+    /**
+     * Opacidade dos trilhos: a piscada da troca de aba e 0 fora do Início. Não usar `:show`
+     * junto com `:alpha.transition` no mesmo elemento: ao voltar a true, o `show` do Blits
+     * copia o valor cru do alpha (o objeto da transição, não um número) e os trilhos
+     * somem ao voltar ao Início pela coluna.
+     */
+    alphaTrilhos() {
+      return this.noInicio ? this.alphaLinhas : 0
     },
     aberta() {
       return this.zona === 'nav'

@@ -8,15 +8,16 @@ import Blits from '@lightningjs/blits'
 
 import type { Destino } from '../../domain/tipos.ts'
 
-import { cor, geo } from '../../theme/tokens.ts'
+import Traco from '../comum/Traco.ts'
+import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
  * Item da coluna de navegação: 320×72, ícone de 36 px em x=20 e rótulo 24 px depois.
  * Os dois ícones (contorno e sólido) ficam carregados e só trocam de alpha: o foco muda
  * no mesmo quadro da tecla, sem esperar textura.
  *
- * Traço (`geo.traco`) na base do bloco ícone + rótulo (base em y=63): só sob o ícone com a coluna
- * fechada, até o fim do rótulo com ela aberta.
+ * Traço (components/comum/Traco.ts) sob a linha de base do rótulo: só sob o ícone com a
+ * coluna fechada, até o fim do rótulo com ela aberta.
  */
 export default Blits.Component('ItemNavegacao', {
   template: `
@@ -49,17 +50,19 @@ export default Blits.Component('ItemNavegacao', {
         :alpha.transition="{value: $alphaRotulo, duration: $duracao}"
         @loaded="$medir"
       />
-      <Element
+      <Traco
         x="20"
-        y="63"
-        mount="{y: 1}"
-        :h="$traco"
-        :w.transition="{value: $aberta ? 60 + $larguraRotulo : 36, duration: $duracao}"
-        :color="$corItem"
-        :alpha="$solido ? 1 : 0"
+        estilo="nav"
+        :largura="$aberta ? 60 + $larguraRotulo : 36"
+        :duracao="$duracao"
+        :focado="$focado"
+        :ativo="$ativo"
       />
     </Element>
   `,
+  components: {
+    Traco,
+  },
   props: {
     item: {} as Pick<Destino, 'rotulo' | 'icone' | 'solido'>,
     /** destino atual (o último item focado) */
@@ -76,9 +79,6 @@ export default Blits.Component('ItemNavegacao', {
     }
   },
   computed: {
-    traco() {
-      return geo.traco
-    },
     alphaRotulo() {
       // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
       if (this.aberta) return 1
@@ -93,8 +93,7 @@ export default Blits.Component('ItemNavegacao', {
       return this.ativo || this.focado
     },
     corItem() {
-      if (this.focado) return cor.foco
-      return this.ativo || this.aberta ? cor.tinta : cor.repouso
+      return corDoEstado(this.focado, this.ativo || this.aberta)
     },
   },
   methods: {

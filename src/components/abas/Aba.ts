@@ -1,12 +1,13 @@
 /*
  * Adaptado de `Button` do blits-components (https://github.com/lightning-js/blits-components),
  * Copyright 2024 Comcast Cable Communications Management, LLC, Apache-2.0.
- * Mudanças: sem fundo nem `:effects` (removido no Blits v2); traço (`geo.traco`) apoiado na régua
+ * Mudanças: sem fundo nem `:effects` (removido no Blits v2); traço comum (`components/comum/Traco.ts`) sob o texto
  * no lugar do fundo de foco (design system §5.3); o foco vem por prop.
  */
 import Blits from '@lightningjs/blits'
 
-import { cor, geo } from '../../theme/tokens.ts'
+import Traco from '../comum/Traco.ts'
+import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
  * Aba de editoria: 56 px de altura, texto 28 px depois da borda. Mede a largura do texto
@@ -24,17 +25,12 @@ export default Blits.Component('Aba', {
         :color="$corAba"
         @loaded="$medir"
       />
-      <Element
-        x="28"
-        y="56"
-        mount="{y: 1}"
-        :w="$largura"
-        :h="$traco"
-        :color="$corAba"
-        :alpha="$selecionada ? 1 : 0"
-      />
+      <Traco x="28" estilo="aba" :largura="$largura" :focado="$focada" :ativo="$selecionada" />
     </Element>
   `,
+  components: {
+    Traco,
+  },
   props: {
     rotulo: '',
     indice: 0,
@@ -49,12 +45,8 @@ export default Blits.Component('Aba', {
     }
   },
   computed: {
-    traco() {
-      return geo.traco
-    },
     corAba() {
-      if (this.focada) return cor.foco
-      return this.selecionada || this.zona ? cor.tinta : cor.repouso
+      return corDoEstado(this.focada, this.selecionada || this.zona)
     },
   },
   methods: {

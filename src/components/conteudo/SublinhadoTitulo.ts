@@ -1,13 +1,15 @@
 import Blits from '@lightningjs/blits'
 
+import Traco from '../comum/Traco.ts'
 import { geo, tipo } from '../../theme/tokens.ts'
 
 /**
- * Sublinhado do título do cartão em foco: um traço de `geo.traco` por linha (até 2), em
- * `cor.foco`. O `[u]` do Rich Text não serve: a espessura dele é fixa (fonte ÷ 20).
+ * Sublinhado do título do cartão em foco: um `Traco` (components/comum) por linha (até 2),
+ * em foco. O `[u]` do Rich Text não serve: a espessura dele é fixa (fonte ÷ 20).
  *
- * Posição: o cartão em foco fica fixo no palco, então o traço também (base do título em
- * `geo.focoY + geo.faixaTitulo`, recuada de `geo.tracoRecuo`). Para saber se o título tem
+ * Posição: o cartão em foco fica fixo no palco, então o traço também. Cada Traco fica no
+ * topo da sua linha (o título termina em `geo.focoY + geo.faixaTitulo`) e se põe sob a
+ * linha de base, à mesma distância dos outros traços. Para saber se o título tem
  * 1 ou 2 linhas e qual a largura, um Text invisível (alpha 0,001: o renderer só faz layout
  * com alpha > 0) repete o título com o mesmo estilo e mede no `@loaded`.
  *
@@ -31,26 +33,13 @@ export default Blits.Component('SublinhadoTitulo', {
         alpha="0.001"
         @loaded="$medir"
       />
-      <Element
-        :show="$mostrarUltima"
-        x="12"
-        :y="$yUltima"
-        mount="{y: 1}"
-        :w="$largura"
-        :h="$traco"
-        color="$$theme.get('cor.foco')"
-      />
-      <Element
-        :show="$mostrarPrimeira"
-        x="12"
-        :y="$yPrimeira"
-        mount="{y: 1}"
-        :w="$largura"
-        :h="$traco"
-        color="$$theme.get('cor.foco')"
-      />
+      <Traco x="12" :y="$yUltima" estilo="titulo" :largura="$largura" :focado="$mostrarUltima" />
+      <Traco x="12" :y="$yPrimeira" estilo="titulo" :largura="$largura" :focado="$mostrarPrimeira" />
     </Element>
   `,
+  components: {
+    Traco,
+  },
   props: {
     titulo: '',
     /** traço visível (cartão em foco, na tela e com matérias carregadas) */
@@ -75,19 +64,17 @@ export default Blits.Component('SublinhadoTitulo', {
     larguraMax() {
       return geo.foto.w
     },
-    traco() {
-      return geo.traco
-    },
     base() {
       return geo.focoY + geo.faixaTitulo
     },
+    /** topo da última linha do título */
     yUltima() {
-      return this.base - geo.tracoRecuo
+      return this.base - tipo.titulo.altura
     },
     yPrimeira() {
       return this.yUltima - tipo.titulo.altura
     },
-    // Cada `:show` lê todas as dependências antes de decidir: com `&&` no template, o
+    // Cada traço lê todas as dependências antes de decidir: com `&&` no template, o
     // Blits só observa o que foi lido até a primeira condição falsa, e o traço da
     // primeira linha não aparecia quando a medida chegava depois.
     mostrarUltima() {

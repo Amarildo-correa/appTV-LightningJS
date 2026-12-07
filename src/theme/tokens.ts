@@ -16,6 +16,15 @@ export const cor = {
   regua: '#525252', // régua sob as abas; decorativa, 2,40:1
 } as const
 
+/**
+ * Regra única de cor por estado, para texto, ícone e traço (components/comum/Traco.ts):
+ * em foco `foco`; ativo ou com a zona em foco `tinta`; em repouso `repouso`.
+ */
+export const corDoEstado = (focado: boolean, ativo: boolean): string => {
+  if (focado) return cor.foco
+  return ativo ? cor.tinta : cor.repouso
+}
+
 /** Famílias MSDF registradas em app/configuracao.js (Inter: substituta livre da Söhne). */
 export const fonte = {
   media: 'inter-500',
@@ -27,11 +36,27 @@ export const tipo = {
   titulo: { tamanho: 42, altura: 52.5, espacamento: -0.42 },
   apoio: { tamanho: 26, altura: 32, espacamentoEditoria: 1.56 },
   aba: { tamanho: 30, altura: 56 },
-  nav: { tamanho: 30 },
+  nav: { tamanho: 30, altura: 72 },
   logo: { tamanho: 86, espacamento: -1.72 },
   recado: { tamanho: 28 },
   erro: { tamanho: 36 },
 } as const
+
+/** Textos que levam traço de estado (components/comum/Traco.ts). */
+export type EstiloTraco = 'titulo' | 'aba' | 'nav'
+
+/** Métricas da Inter, iguais nos três pesos (`lightningMetrics` do MSDF), em unidades de desenho. */
+const inter = { ascender: 1984, descender: -494, unidades: 2048 }
+
+/**
+ * y da linha de base contado do topo da linha de texto. O renderer centra a caixa
+ * ascendente + descendente na altura da linha (TextLayoutEngine.mapTextLayout).
+ */
+export const linhaDeBase = (tamanho: number, alturaLinha: number): number => {
+  const escala = tamanho / inter.unidades
+  const caixa = (inter.ascender - inter.descender) * escala
+  return (alturaLinha - caixa) / 2 + inter.ascender * escala
+}
 
 const RAIL = 208
 const RAIL_ABERTA = 480
@@ -61,7 +86,12 @@ export const geo = {
   janela: 1704, // 1920 − focoX
   /** Espessura do traço de foco: item da coluna, aba e sublinhado do título do cartão. */
   traco: 6,
-  tracoRecuo: 2, // sublinhado do título: sobe da base da caixa do texto
+  /**
+   * Distância da linha de base do texto ao topo do traço, por estilo. Botões (coluna e
+   * abas) mais afastados. Aba: 9, para o traço terminar em cima da régua (38,9 + 9 + 6 ≈ 54,
+   * régua em 54–56 do cabeçalho); com mais, a régua, desenhada depois, cobre a base do traço.
+   */
+  tracoVao: { titulo: 6, aba: 9, nav: 11 },
   aba: { altura: 56, padding: 28, vao: 12 },
   regua: 2,
   navItem: { w: 320, h: 72, padding: 20, icone: 36, vaoIcone: 24, vao: 12 },
