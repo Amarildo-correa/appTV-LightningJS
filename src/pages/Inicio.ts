@@ -145,6 +145,15 @@ export default Blits.Component('Inicio', {
             :h="$traco"
             color="$$theme.get('cor.foco')"
           />
+          <Element
+            :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto' && $duasLinhas"
+            x="12"
+            y="200.5"
+            mount="{y: 1}"
+            :w="$larguraTitulo"
+            :h="$traco"
+            color="$$theme.get('cor.foco')"
+          />
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
             :show="$noInicio && $estado === 'erro'"
@@ -200,11 +209,15 @@ export default Blits.Component('Inicio', {
       recadoVisivel: false,
       /** largura do título em foco (medida num Text invisível), para o sublinhado */
       larguraTitulo: 0,
+      alturaTitulo: 0,
     }
   },
   computed: {
     traco() {
       return geo.traco
+    },
+    duasLinhas() {
+      return this.alturaTitulo > 60
     },
     tituloAtivo() {
       const linha = this.linhas[this.linhaAtiva]
@@ -263,8 +276,10 @@ export default Blits.Component('Inicio', {
     },
   },
   methods: {
-    medirTitulo(dimensoes: { w: number }) {
-      if (dimensoes.w > 0) this.larguraTitulo = dimensoes.w
+    medirTitulo(dimensoes: { w: number; h: number }) {
+      if (dimensoes.w <= 0) return
+      this.larguraTitulo = dimensoes.w
+      this.alturaTitulo = dimensoes.h
     },
 
     linhasDaAba(aba: number): LinhaDados[] {
