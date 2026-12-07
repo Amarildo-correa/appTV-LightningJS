@@ -18,7 +18,7 @@
     "format": "prettier --write .",
     "postinstall": "husky",
     "typecheck": "tsc --noEmit",
-    "android:build": "npm run build && cd android && gradlew assembleDebug",
+    "android:build": "cd android && gradlew assembleDebug",
     "android:abrir": "bash android/tools/abrir.sh",
     "android:medir": "node android/tools/medir.mjs"
   },

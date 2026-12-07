@@ -2,9 +2,8 @@ plugins {
   alias(libs.plugins.android.application)
 }
 
-// O app web é o dist/ da raiz do repositório, empacotado nos assets do APK.
-// `npm run android:build` gera o dist/ antes de chamar o Gradle.
-val dist = rootProject.file("../dist")
+// Endereço do Read on TV publicado pelo workflow .github/workflows/pages.yml.
+val urlDoApp = "https://amarildo-correa.github.io/appTV-LightningJS/"
 
 android {
   namespace = "br.com.readontv.tv"
@@ -20,6 +19,7 @@ android {
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"
+    buildConfigField("String", "URL_APP", "\"$urlDoApp\"")
   }
 
   buildFeatures {
@@ -38,8 +38,6 @@ android {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
   }
-
-  sourceSets.getByName("main").assets.directories.add(dist.path)
 }
 
 dependencies {
@@ -47,12 +45,3 @@ dependencies {
   implementation(libs.androidx.activity.ktx)
   implementation(libs.androidx.webkit)
 }
-
-// Sem dist/ o APK abriria uma tela em branco: falha cedo, com a instrução.
-val verificarDist by tasks.registering {
-  val index = File(dist, "index.html")
-  doFirst {
-    check(index.exists()) { "dist/ não encontrado. Rode `npm run android:build` na raiz do repositório." }
-  }
-}
-tasks.named("preBuild") { dependsOn(verificarDist) }
