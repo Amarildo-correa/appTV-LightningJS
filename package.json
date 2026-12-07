@@ -4,6 +4,9 @@
   "description": "Read on TV: notícias da Agência Brasil para TV, em Lightning 3 + Blits",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
   "scripts": {
     "dev": "vite dev --host",
     "start": "npm run dev",

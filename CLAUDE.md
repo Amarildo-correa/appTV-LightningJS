@@ -5,8 +5,8 @@ Prioridade: desempenho em TV fraca. Navegador mínimo: **Chromium 52** (build le
 
 - TypeScript (6.0, `strict`): tudo em `.ts`; imports entre arquivos levam a extensão `.ts`; sem `enum`/`namespace` (`erasableSyntaxOnly`). Tipos de dados em `src/domain/tipos.ts`; plugins do Blits em `blits.d.ts`. Os templates (texto) não são checados pelo TS. Sem `any`: use `unknown` com validação.
 - Estrutura: `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.ts` (foco e teclas), `src/theme/tokens.ts`.
-- Comandos: `npm run dev | build | preview | typecheck | lint`, `npm test` (`node --test test/`, roda `.ts` direto no Node 26).
-- Parâmetros de URL: `?fps=1`, `?narrador=1`, `?teste=1`, `?inspetor=1` (dev).
+- Comandos: `npm run dev | build | preview | typecheck | lint`, `npm test` (`node --test test/`, roda `.ts` direto: exige Node ≥ 24.12, ver `engines`).
+- Parâmetros de URL: `?fps=1`, `?narrador=1`, `?teste=1` (expõe `window.__inicio`, o estado da página, para testes no navegador), `?inspetor=1` (dev).
 - Antes de usar API do Blits/Lightning, leia `docs/README.md` (Context7 `/lightning-js/blits`); nunca exemplos de Lightning 2.
 - Componentes: adapte de `lightning-js/blits-components` e `blits-example-app` (origem + Apache-2.0 no topo); nada de `@lightningjs/ui-components`.
 - Templates: sem `${...}` nem comentários HTML; tokens por `$$theme.get(...)`.
