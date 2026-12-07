@@ -13,16 +13,7 @@ No app Android TV (`android/`, Kotlin, uma Activity), troque a tela de carregame
 - **Troca para o app:** tire a tela de carregamento quando o canvas do Lightning existir (a checagem por `evaluateJavascript` que já existe), com um fade-out único da tela inteira (opacidade 1 → 0 em ~200 ms com `animate().alpha(0f).withLayer()`, revelando o app já desenhado por baixo; não é a pulsação dos pontos), no mínimo 1 s desde a abertura e no máximo 10 s. Pare as animações ao sair.
 - **Sem conexão / erro HTTP:** na mesma tela de carregamento, mostre "Não foi possível conectar. Tentando de novo…" abaixo dos pontos. Mantenha a nova tentativa a cada 5 s, e o app abre sozinho quando conectar.
 - **Remover:** o segundo WebView, o `carregando.html`, o `WebViewAssetLoader` e a dependência `androidx.webkit`. Mantenha o resto como está: navegação restrita ao host, Voltar fecha o app, `configChanges`, URL pelo intent e depuração só no debug.
-- **Testar** no `GoogleTV_Limited_Hardware` (não use o `GoogleTV_16`):
-  - o logo aparece já no primeiro quadro;
-  - o logo não pula da splash para a tela nativa;
-  - os três pontos entram depois de ~2 s;
-  - a troca para o app acontece sem piscar;
-  - o aviso aparece com `npm run android:abrir -- "http://10.0.2.2:9/"`;
-  - as setas respondem depois da troca;
-  - trocar a densidade com o app aberto não recarrega a página.
-
-  Informe o tamanho do APK de release antes e depois.
+- **Testar** só o que o código não garante sozinho, no `GoogleTV_Limited_Hardware` (não use o `GoogleTV_16`): o aviso de conexão com `npm run android:abrir -- "http://10.0.2.2:9/"`. O visual (logo, pontos, fade) e o resto quem confere sou eu: abra o app e me avise.
 - Atualize `android/tools/README.md` e, se mudar algo, o `CLAUDE.md`. Faça o commit e o push na `main`.
 
 Se algo for ambíguo, decida pelo mais simples.
