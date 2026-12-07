@@ -123,7 +123,7 @@ export default Blits.Component('Inicio', {
             <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
             <Element x="754" y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
           </Element>
-          <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" />
+          <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" :pulso="$durPulso" />
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
             :show="$noInicio && $estado === 'erro'"
@@ -210,6 +210,9 @@ export default Blits.Component('Inicio', {
     },
     durNav() {
       return this.segurando || reduzido ? 0 : duracao.nav
+    },
+    durPulso() {
+      return this.segurando || reduzido ? 0 : duracao.pulso
     },
     durColuna() {
       return reduzido ? 0 : duracao.coluna

@@ -101,6 +101,7 @@ export const geo = {
 
 export const duracao = {
   coluna: 280, // abrir/fechar a coluna e a piscada de troca de conteúdo (--duracao)
+  pulso: 240, // pulso do sublinhado do título ao trocar de cartão
   nav: 180, // deslize leve dos trilhos (--duracao-nav), só com a tecla não segurada
   recado: 200,
   recadoVisivel: 4500, // tempo para ler a 3 m

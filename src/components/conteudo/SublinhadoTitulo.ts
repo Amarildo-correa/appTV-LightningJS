@@ -3,6 +3,12 @@ import Blits from '@lightningjs/blits'
 import Traco from '../comum/Traco.ts'
 import { geo, tipo } from '../../theme/tokens.ts'
 
+/** Opacidade do sublinhado no início do pulso. */
+const PULSO_ALPHA = 0.25
+
+/** Timer do pulso (um título novo reinicia o pulso). */
+let timerPulso: ReturnType<typeof setTimeout> | 0 = 0
+
 /** Números por glyph no layout SDF simples do renderer: x, y, w, h, u, v, uw, vh. */
 const PASSO_GLYPH = 8
 
@@ -69,8 +75,10 @@ export default Blits.Component('SublinhadoTitulo', {
         alpha="0.001"
         @loaded="$medir"
       />
-      <Traco x="12" :y="$yUltima" estilo="titulo" :largura="$larguraUltima" :focado="$mostrarUltima" />
-      <Traco x="12" :y="$yPrimeira" estilo="titulo" :largura="$larguraPrimeira" :focado="$mostrarPrimeira" />
+      <Element :alpha.transition="{value: $alphaPulso, duration: $durPulsoAtual}">
+        <Traco x="12" :y="$yUltima" estilo="titulo" :largura="$larguraUltima" :focado="$mostrarUltima" />
+        <Traco x="12" :y="$yPrimeira" estilo="titulo" :largura="$larguraPrimeira" :focado="$mostrarPrimeira" />
+      </Element>
     </Element>
   `,
   components: {
@@ -80,6 +88,8 @@ export default Blits.Component('SublinhadoTitulo', {
     titulo: '',
     /** traço visível (cartão em foco, na tela e com matérias carregadas) */
     ativo: false,
+    /** duração do pulso ao trocar de título, em ms (0 desliga: tecla segurada, movimento reduzido) */
+    pulso: 0,
   },
   state() {
     return {
@@ -87,6 +97,8 @@ export default Blits.Component('SublinhadoTitulo', {
       larguraPrimeira: 0,
       larguraUltima: 0,
       alturaTexto: 0,
+      alphaPulso: 1,
+      durPulsoAtual: 0,
     }
   },
   computed: {
@@ -134,6 +146,23 @@ export default Blits.Component('SublinhadoTitulo', {
       this.larguraUltima = linhas ? linhas[linhas.length - 1] || dimensoes.w : dimensoes.w
       this.largura = dimensoes.w
       this.alturaTexto = dimensoes.h
+      this.pulsar()
+    },
+
+    /**
+     * Pulso leve ao trocar de título: os traços caem para `PULSO_ALPHA` na hora e voltam a 1
+     * no tempo de `pulso`. Só os traços: o título e o cartão não mudam.
+     */
+    pulsar() {
+      if (!(this.pulso > 0)) return
+      if (timerPulso) this.$clearTimeout(timerPulso)
+      this.durPulsoAtual = 0
+      this.alphaPulso = PULSO_ALPHA
+      timerPulso = this.$setTimeout(() => {
+        timerPulso = 0
+        this.durPulsoAtual = this.pulso
+        this.alphaPulso = 1
+      }, 16)
     },
   },
 })
