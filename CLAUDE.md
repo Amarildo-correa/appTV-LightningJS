@@ -3,8 +3,9 @@
 App de notícias para TV (Read on TV, RSS da Agência Brasil) em **Lightning 3 + Blits**, reescrito a partir da maquete em `disposable-base/`.
 Prioridade: desempenho em TV fraca. Navegador mínimo: **Chromium 52** (build legado via `@vitejs/plugin-legacy`).
 
-- Estrutura: `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.js` (foco e teclas), `src/theme/tokens.js`.
-- Comandos: `npm run dev | build | preview`, `node --test test/`, `./node_modules/.bin/eslint src test`.
+- TypeScript (6.0, `strict`): tudo em `.ts`; imports entre arquivos levam a extensão `.ts`; sem `enum`/`namespace` (`erasableSyntaxOnly`). Tipos de dados em `src/domain/tipos.ts`; plugins do Blits em `blits.d.ts`. Os templates (texto) não são checados pelo TS. Sem `any`: use `unknown` com validação.
+- Estrutura: `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.ts` (foco e teclas), `src/theme/tokens.ts`.
+- Comandos: `npm run dev | build | preview | typecheck | lint`, `npm test` (`node --test test/`, roda `.ts` direto no Node 26).
 - Parâmetros de URL: `?fps=1`, `?narrador=1`, `?teste=1`, `?inspetor=1` (dev).
 - Antes de usar API do Blits/Lightning, leia `docs/README.md` (Context7 `/lightning-js/blits`); nunca exemplos de Lightning 2.
 - Componentes: adapte de `lightning-js/blits-components` e `blits-example-app` (origem + Apache-2.0 no topo); nada de `@lightningjs/ui-components`.

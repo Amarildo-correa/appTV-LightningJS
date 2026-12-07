@@ -10,6 +10,7 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 | [fontes-blits-lightning3.md](fontes-blits-lightning3.md) | Mapa da documentação oficial, por assunto, com links do site e do GitHub (Markdown cru) |
 | [consulta-e-ferramentas-ia.md](consulta-e-ferramentas-ia.md) | Como consultar as docs nesta máquina (Context7, `gh`, `curl`) e o que existe (ou não) de IA/MCP/skills para LightningJS |
 | [ecossistema-e-versoes.md](ecossistema-e-versoes.md) | Pacotes npm, versões, o que é Lightning 2 × 3, SolidTV, RDK/Firebolt, e o que evitar |
+| [prompt-migracao-typescript.md](prompt-migracao-typescript.md) | Prompt usado na migração para TypeScript (já executada em 07/12/2026) e os cuidados que ele registra |
 
 ## Ordem de consulta recomendada
 
@@ -29,7 +30,7 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 
 ## Estrutura do projeto e comandos
 
-- `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.js` (dono do foco e das teclas), `src/theme/tokens.js`.
+- `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.ts` (dono do foco e das teclas), `src/theme/tokens.ts`. Tudo em TypeScript; os tipos de dados ficam em `src/domain/tipos.ts` e os plugins do Blits em `blits.d.ts`.
 - Docs do app: [spec.md](spec.md), [design-system.md](design-system.md), [desempenho.md](desempenho.md).
-- Comandos: `npm run dev`, `npm run build`, `npm run preview`, `npm test` (`node --test test/`), `npm run lint`.
+- Comandos: `npm run dev`, `npm run build`, `npm run preview`, `npm test` (`node --test test/`, roda `.ts` direto), `npm run typecheck` (`tsc --noEmit`), `npm run lint`.
 - Parâmetros de URL: `?fps=1` (contador de FPS), `?narrador=1`, `?teste=1` (expõe `window.__inicio` no build), `?inspetor=1` (inspetor do Blits, só no dev).

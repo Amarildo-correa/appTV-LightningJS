@@ -44,3 +44,7 @@ Descer uma linha (parte síncrona): 22–34 ms → ~21 ms.
 
 - `renderQuality` mais baixo.
 - Segurando ↓, adiar também a montagem da linha +2.
+
+## Migração para TypeScript (07/12/2026)
+
+`dist/` medido antes e depois da conversão de todos os arquivos para `.ts`: **1.726.267 bytes nos dois casos** (a diferença ficou em dezenas de bytes entre as fases). Os tipos somem no esbuild e o pré-compilador do Blits aceita `.ts`, então o bundle e o desempenho não mudam. Não se repetiram os testes de FPS/foco desta página.
