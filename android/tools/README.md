@@ -41,8 +41,8 @@ Release: `cd android && gradlew bundleRelease` (a Play exige AAB, TV-G1) ou `ass
 
 ## Cuidados
 
-- **Densidade.** O palco 1920×1080 é escalado para a viewport (`src/domain/escala.ts`). A 320 dpi, a viewport e o buffer ficam em 960×540. Para medir o pior caso (1920×1080): `adb shell wm density 160`; volta com `adb shell wm density reset`. Dá para trocar com o app aberto: a página não recarrega.
-- **Qualidade do buffer.** Com dpr ≥ 2 e ao menos 4 núcleos, o buffer passa a `min(dpr, 1.5)` × o tamanho CSS (TV 4K: 2880×1620). O `GoogleTV_Limited_Hardware` tem 2 núcleos e fica no padrão. `?qualidade=<n>` força o valor; por exemplo, `?qualidade=1.5` a 320 dpi dá buffer de 1440×810.
+- **Densidade.** O palco 1920×1080 é escalado para a viewport (`src/domain/escala.ts`). A 320 dpi, a viewport fica em 960×540 (dpr 2) e o buffer em 1920×1080. Com `adb shell wm density 160` a viewport vai a 1920×1080 (dpr 1) e o buffer continua 1920×1080; volta com `adb shell wm density reset`. Dá para trocar com o app aberto: a página não recarrega.
+- **Qualidade do buffer.** O padrão segue os pixels físicos até o tamanho do palco: `min(dpr, 1/fator)`, então a TV 1080p a 320 dpi desenha em 1920×1080 nítido (antes, 960×540 esticado e borrado). Com dpr ≥ 2 e ao menos 4 núcleos sobe até `min(dpr, 1.5)` × o tamanho CSS (TV 4K: 2880×1620). `?qualidade=<n>` força o valor; por exemplo, `?qualidade=1` a 320 dpi dá buffer de 960×540.
 - **URL pelo `adb`.** O `abrir.sh` põe a URL entre aspas simples: sem isso, o shell do Android corta no `&` e perde os parâmetros seguintes.
 - **Cache.** O GitHub Pages manda cache de ~10 min. Depois de um deploy, o app pode levar esse tempo para pegar a versão nova.
 - **Teto de 60 FPS.** Os AVDs têm `hw.lcd.vsync=60`. Resultados perto de 60 significam "no teto" e não se comparam com o FPS de um monitor de 100 Hz.

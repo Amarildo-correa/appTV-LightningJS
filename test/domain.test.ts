@@ -202,15 +202,25 @@ test('escalaDoPalco: cabe o palco 1920×1080 em qualquer viewport', () => {
   assert.deepEqual(escalaDoPalco(0, 0, 1920, 1080), { fator: 1, qualidade: 1 })
 })
 
-test('qualidadeDoBuffer: dpr ≥ 2 e ≥ 4 núcleos usam min(dpr, 1.5); o resto, o padrão', () => {
+test('qualidadeDoBuffer: pixels físicos até o palco; dpr ≥ 2 e ≥ 4 núcleos até 1.5', () => {
   const tv4k = { dpr: 2, nucleos: 4 }
   // TV 4K (viewport 1920×1080 CSS, dpr 2): buffer 2880×1620.
   assert.deepEqual(escalaDoPalco(1920, 1080, 1920, 1080, tv4k), { fator: 1, qualidade: 1.5 })
   assert.equal(qualidadeDoBuffer(1, { dpr: 3, nucleos: 8 }), 1.5)
   assert.equal(qualidadeDoBuffer(1, { dpr: 2, nucleos: 8 }), 1.5)
-  // dpr 1.75 (< 2): cai no padrão. CPU fraca: padrão.
+  // dpr 1.75 (< 2) ou CPU fraca, com o canvas do tamanho do palco: 1 (buffer 1920×1080).
   assert.equal(qualidadeDoBuffer(1, { dpr: 1.75, nucleos: 8 }), 1)
   assert.equal(qualidadeDoBuffer(1, { dpr: 2, nucleos: 2 }), 1)
+  // TV 1080p a 320 dpi (viewport 960×540, dpr 2): buffer 1920×1080, com 2 ou 4 núcleos.
+  assert.deepEqual(escalaDoPalco(960, 540, 1920, 1080, { dpr: 2, nucleos: 2 }), {
+    fator: 0.5,
+    qualidade: 2,
+  })
+  assert.deepEqual(escalaDoPalco(960, 540, 1920, 1080, tv4k), { fator: 0.5, qualidade: 2 })
+  // TV 1080p a 213 dpi (viewport 1440×810, dpr 1.33): buffer 1920×1080.
+  assert.equal((0.75 * qualidadeDoBuffer(0.75, { dpr: 4 / 3, nucleos: 2 })).toFixed(3), '1.000')
+  // dpr 1 em janela pequena: não passa dos pixels físicos.
+  assert.equal(qualidadeDoBuffer(0.5, { dpr: 1, nucleos: 8 }), 1)
   // Padrão com o canvas maior que o palco: 1/fator (buffer 1920×1080).
   assert.equal(qualidadeDoBuffer(2, { dpr: 1, nucleos: 8 }), 0.5)
   assert.equal(qualidadeDoBuffer(2), 0.5)
