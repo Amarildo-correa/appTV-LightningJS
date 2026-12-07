@@ -54,8 +54,7 @@ export default Blits.Component('Aba', {
     },
   },
   methods: {
-    /** @param {{w: number}} dimensoes */
-    medir(dimensoes) {
+    medir(dimensoes: { w: number }) {
       if (!(dimensoes.w > 0)) return
       this.largura = dimensoes.w
       this.$emit('abaMedida', { indice: this.indice, largura: dimensoes.w })

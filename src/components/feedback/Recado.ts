@@ -45,8 +45,7 @@ export default Blits.Component('Recado', {
     }
   },
   methods: {
-    /** @param {{w: number, h: number}} dimensoes */
-    medir(dimensoes) {
+    medir(dimensoes: { w: number; h: number }) {
       if (!(dimensoes.w > 0)) return
       this.largura = dimensoes.w
       this.altura = dimensoes.h

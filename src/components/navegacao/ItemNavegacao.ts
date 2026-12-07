@@ -6,6 +6,8 @@
  */
 import Blits from '@lightningjs/blits'
 
+import type { Destino } from '../../domain/tipos.ts'
+
 import { cor } from '../../theme/tokens.ts'
 
 /**
@@ -58,8 +60,7 @@ export default Blits.Component('ItemNavegacao', {
     </Element>
   `,
   props: {
-    /** @type {{rotulo: string, icone: string}} */
-    item: {},
+    item: {} as Pick<Destino, 'rotulo' | 'icone'>,
     /** destino atual (o último item focado) */
     ativo: false,
     focado: false,
@@ -88,8 +89,7 @@ export default Blits.Component('ItemNavegacao', {
     },
   },
   methods: {
-    /** @param {{w: number}} dimensoes */
-    medir(dimensoes) {
+    medir(dimensoes: { w: number }) {
       // Medido uma vez, quando o texto fica pronto (nunca dentro de um tratamento de tecla).
       // Um texto escondido (alpha 0) perde o layout e pode avisar com largura 0: ignorar.
       if (dimensoes.w > 0) this.larguraRotulo = dimensoes.w

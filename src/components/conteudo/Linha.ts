@@ -9,6 +9,8 @@
  */
 import Blits from '@lightningjs/blits'
 
+import type { CartaoVisao } from '../../domain/tipos.ts'
+
 /**
  * Trilho horizontal de cartões (design-system §5.4). O cartão em foco fica fixo na borda
  * do palco e quem desliza é o trilho. Só ficam montados o cartão anterior ao foco e os 3
@@ -80,8 +82,7 @@ export default Blits.Component('Linha', {
     </Element>
   `,
   props: {
-    /** @type {import('../../domain/tipos.ts').CartaoVisao[]} */
-    itens: [],
+    itens: [] as CartaoVisao[],
     indice: 0,
     /** true quando o foco está nesta linha (zona de cartões e linha ativa) */
     ativa: false,

@@ -6,8 +6,10 @@
  */
 import Blits from '@lightningjs/blits'
 
-import ItemNavegacao from './ItemNavegacao.js'
-import Logo from './Logo.js'
+import type { Destino } from '../../domain/tipos.ts'
+
+import ItemNavegacao from './ItemNavegacao.ts'
+import Logo from './Logo.ts'
 import { NAV } from '../../domain/catalogo.ts'
 
 /**
@@ -15,7 +17,7 @@ import { NAV } from '../../domain/catalogo.ts'
  * nome do logo (alpha) e a página empurra o palco. Grupo do meio a partir de y=348
  * (centrado entre o logo e a base); base de y=870 até a margem segura (1026). Passo 84.
  */
-const itens = []
+const itens: (Omit<Destino, 'grupo'> & { y: number; indice: number })[] = []
 let meio = 0
 let base = 0
 for (let i = 0; i < NAV.length; i++) {

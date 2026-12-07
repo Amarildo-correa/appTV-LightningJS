@@ -10,7 +10,7 @@ import Blits from '@lightningjs/blits'
 const LARGURA_TEXTO = 736
 const SEGUNDA_BARRA = [0.62, 0.55, 0.7, 0.68, 0.58, 0.64]
 
-const blocos = []
+const blocos: { id: number; x: number; y: number; barra2: number }[] = []
 for (let linha = 0; linha < 2; linha++) {
   for (let c = 0; c < 3; c++) {
     blocos.push({

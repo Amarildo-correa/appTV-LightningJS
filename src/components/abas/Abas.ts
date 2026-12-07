@@ -1,6 +1,6 @@
 import Blits from '@lightningjs/blits'
 
-import Aba from './Aba.js'
+import Aba from './Aba.ts'
 import { ABAS } from '../../domain/catalogo.ts'
 
 /** Cada aba: texto + 2 × 28 de padding; 12 px entre abas. */
@@ -75,16 +75,15 @@ export default Blits.Component('Abas', {
   },
   hooks: {
     init() {
-      /** @type {number[]} */
-      const larguras = []
+      const larguras: number[] = []
       let medidas = 0
-      this.$listen('abaMedida', (/** @type {{indice: number, largura: number}} */ m) => {
+      this.$listen('abaMedida', (m: { indice: number; largura: number }) => {
         if (larguras[m.indice] === undefined) medidas++
         larguras[m.indice] = m.largura + PADDING
         if (medidas < abas.length) return
         // Todas medidas: calcula as posições de uma vez. `pronto` vem depois das posições,
         // para o 1º posicionamento do trilho ser na hora (duração 0), sem deslizar.
-        const posicoes = []
+        const posicoes: number[] = []
         let x = 0
         for (let i = 0; i < larguras.length; i++) {
           posicoes.push(x)

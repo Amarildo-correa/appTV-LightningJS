@@ -61,8 +61,7 @@ export default Blits.Component('Logo', {
     }
   },
   methods: {
-    /** @param {{w: number}} dimensoes */
-    medirOn(dimensoes) {
+    medirOn(dimensoes: { w: number }) {
       if (dimensoes.w > 0) this.larguraOn = dimensoes.w
     },
   },

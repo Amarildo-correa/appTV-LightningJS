@@ -1,6 +1,6 @@
 import Blits from '@lightningjs/blits'
 
-import Esqueleto from './Esqueleto.js'
+import Esqueleto from './Esqueleto.ts'
 
 /**
  * Tela provisória dos destinos da coluna fora do Início (design-system §5.4.1): rótulo do
