@@ -61,6 +61,7 @@ export const geo = {
   janela: 1704, // 1920 − focoX
   /** Espessura do traço de foco: item da coluna, aba e sublinhado do título do cartão. */
   traco: 6,
+  tracoRecuo: 2, // sublinhado do título: sobe da base da caixa do texto
   aba: { altura: 56, padding: 28, vao: 12 },
   regua: 2,
   navItem: { w: 320, h: 72, padding: 20, icone: 36, vaoIcone: 24, vao: 12 },

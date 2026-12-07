@@ -4,6 +4,7 @@ import ColunaNavegacao from '../components/navegacao/ColunaNavegacao.ts'
 import Abas from '../components/abas/Abas.ts'
 import Linha from '../components/conteudo/Linha.ts'
 import Esqueleto from '../components/conteudo/Esqueleto.ts'
+import SublinhadoTitulo from '../components/conteudo/SublinhadoTitulo.ts'
 import Destino from '../components/conteudo/Destino.ts'
 import Recado from '../components/feedback/Recado.ts'
 import type {
@@ -70,6 +71,7 @@ export default Blits.Component('Inicio', {
     Abas,
     Linha,
     Esqueleto,
+    SublinhadoTitulo,
     Destino,
     Recado,
   },
@@ -122,38 +124,7 @@ export default Blits.Component('Inicio', {
             <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
             <Element x="754" y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
           </Element>
-          <Text
-            :content="$tituloAtivo"
-            font="$$theme.get('fonte.negrito')"
-            size="42"
-            lineheight="52.5"
-            letterspacing="-0.42"
-            maxwidth="736"
-            maxlines="2"
-            x="12"
-            y="255"
-            mount="{y: 1}"
-            alpha="0.001"
-            @loaded="$medirTitulo"
-          />
-          <Element
-            :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto'"
-            x="12"
-            y="253"
-            mount="{y: 1}"
-            :w="$larguraTitulo"
-            :h="$traco"
-            color="$$theme.get('cor.foco')"
-          />
-          <Element
-            :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto' && $duasLinhas"
-            x="12"
-            y="200.5"
-            mount="{y: 1}"
-            :w="$larguraTitulo"
-            :h="$traco"
-            color="$$theme.get('cor.foco')"
-          />
+          <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" />
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
             :show="$noInicio && $estado === 'erro'"
@@ -207,17 +178,13 @@ export default Blits.Component('Inicio', {
       durPiscaPalco: 0,
       recado: '',
       recadoVisivel: false,
-      /** largura do título em foco (medida num Text invisível), para o sublinhado */
-      larguraTitulo: 0,
-      alturaTitulo: 0,
     }
   },
   computed: {
-    traco() {
-      return geo.traco
-    },
-    duasLinhas() {
-      return this.alturaTitulo > 60
+    /** há um cartão em foco à vista (mesma condição da moldura de foco) */
+    cartaoEmFoco() {
+      const naTela = this.noInicio && this.zona === 'cartoes'
+      return naTela && this.estado === 'pronto'
     },
     tituloAtivo() {
       const linha = this.linhas[this.linhaAtiva]
@@ -276,12 +243,6 @@ export default Blits.Component('Inicio', {
     },
   },
   methods: {
-    medirTitulo(dimensoes: { w: number; h: number }) {
-      if (dimensoes.w <= 0) return
-      this.larguraTitulo = dimensoes.w
-      this.alturaTitulo = dimensoes.h
-    },
-
     linhasDaAba(aba: number): LinhaDados[] {
       const id = ABAS[aba].id
       // Texto dos cartões calculado aqui, uma vez por aba (o tempo relativo é atualizado a
