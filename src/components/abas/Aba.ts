@@ -1,7 +1,7 @@
 /*
  * Adaptado de `Button` do blits-components (https://github.com/lightning-js/blits-components),
  * Copyright 2024 Comcast Cable Communications Management, LLC, Apache-2.0.
- * Mudanças: sem fundo nem `:effects` (removido no Blits v2); traço de 4 px apoiado na régua
+ * Mudanças: sem fundo nem `:effects` (removido no Blits v2); traço de 6 px apoiado na régua
  * no lugar do fundo de foco (design system §5.3); o foco vem por prop.
  */
 import Blits from '@lightningjs/blits'
@@ -26,9 +26,9 @@ export default Blits.Component('Aba', {
       />
       <Element
         x="28"
-        y="52"
+        y="50"
         :w="$largura"
-        h="4"
+        h="6"
         :color="$corAba"
         :alpha="$selecionada ? 1 : 0"
       />

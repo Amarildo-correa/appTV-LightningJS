@@ -15,7 +15,7 @@ import { cor } from '../../theme/tokens.ts'
  * Os dois ícones (contorno e sólido) ficam carregados e só trocam de alpha: o foco muda
  * no mesmo quadro da tecla, sem esperar textura.
  *
- * Traço de 3 px na base do bloco ícone + rótulo (y=60): só sob o ícone com a coluna
+ * Traço de 5 px na base do bloco ícone + rótulo (y=58, base em 63): só sob o ícone com a coluna
  * fechada, até o fim do rótulo com ela aberta.
  */
 export default Blits.Component('ItemNavegacao', {
@@ -51,8 +51,8 @@ export default Blits.Component('ItemNavegacao', {
       />
       <Element
         x="20"
-        y="60"
-        h="3"
+        y="58"
+        h="5"
         :w.transition="{value: $aberta ? 60 + $larguraRotulo : 36, duration: $duracao}"
         :color="$corItem"
         :alpha="$solido ? 1 : 0"
