@@ -26,7 +26,7 @@ Funciona sem Gradle: `build.sh` usa `aapt2`, `javac`, `d8` e `apksigner` do SDK.
 
 ## Cuidados
 
-- **Densidade da tela.** O palco do app é fixo em 1920×1080. Um AVD com densidade 320 dá viewport 960×540 e o app aparece cortado. Antes de testar: `adb shell wm density 160` (viewport 1920×1080). Para voltar: `adb shell wm density reset`.
+- **Densidade da tela.** O palco do app é desenhado em 1920×1080 e o canvas é escalado para caber na viewport (`src/domain/escala.ts`). Um AVD com densidade 320 dá viewport 960×540, e o app aparece inteiro, mas renderizado em 960×540. Para medir o pior caso (1920×1080): `adb shell wm density 160`. Para voltar: `adb shell wm density reset`.
 - **Teto de 60 FPS.** Os AVDs têm `hw.lcd.vsync=60`. Resultados perto de 60 significam "no teto", e não se comparam com o FPS de um monitor de 100 Hz.
 - **Navegador.** O emulador usa o WebView do sistema (Chromium moderno), não o Chromium 52. O alvo antigo é medido no PC (ver `docs/desempenho.md`).
 - O `medir.mjs` não usa a seta esquerda de propósito: ela leva o foco ao menu lateral e a tela cai em uma aba fora da prévia.

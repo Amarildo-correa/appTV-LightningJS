@@ -188,3 +188,16 @@ test('paraCartao: apoio com editoria só na aba Últimas; título de foco sublin
   // Só de ultimasnoticias: sem rótulo de editoria nem separador
   assert.equal(paraCartao({ ...m, editoria: 'ultimasnoticias' }, true, agora).apoio, 'há 3 h')
 })
+
+import { escalaDoPalco } from '../src/domain/escala.ts'
+
+test('escalaDoPalco: cabe o palco 1920×1080 em qualquer viewport', () => {
+  assert.deepEqual(escalaDoPalco(1920, 1080, 1920, 1080), { fator: 1, qualidade: 1 })
+  assert.deepEqual(escalaDoPalco(960, 540, 1920, 1080), { fator: 0.5, qualidade: 1 })
+  assert.equal(escalaDoPalco(853, 480, 1920, 1080).fator.toFixed(3), '0.444')
+  // Proporção diferente: vale o lado mais restrito.
+  assert.equal(escalaDoPalco(1280, 1080, 1920, 1080).fator.toFixed(4), '0.6667')
+  // 4K em dpr 1: buffer fica em 1920×1080.
+  assert.deepEqual(escalaDoPalco(3840, 2160, 1920, 1080), { fator: 2, qualidade: 0.5 })
+  assert.deepEqual(escalaDoPalco(0, 0, 1920, 1080), { fator: 1, qualidade: 1 })
+})

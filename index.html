@@ -8,7 +8,12 @@
   <!-- Estilo em atributo, não em <style>: o proxy de CSS inline do Vite falha às vezes no
        Windows (letra do drive c:/C:). -->
   <body style="margin: 0; padding: 0; background: #121212; overflow: hidden">
-    <div id="app"></div>
+    <!-- O canvas é escalado para caber na viewport (src/domain/escala.ts) e fica centrado:
+         em telas fora de 16:9 as sobras viram faixas iguais nos dois lados. -->
+    <div
+      id="app"
+      style="display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh"
+    ></div>
     <script type="module" src="src/index.ts"></script>
   </body>
 </html>
