@@ -1,48 +1,105 @@
 /*
  * Adaptado de `List` do blits-components (https://github.com/lightning-js/blits-components),
- * Copyright 2024 Comcast Cable Communications Management, LLC, Apache-2.0.
- * Mudanças: o foco é decidido pela página (prop `indice`), não pelo foco do Blits;
- * itens virtualizados com `:range`; deslize desligado com a tecla segurada.
+ * Copyright 2024 Comcast Cable Communications Management, LLC, Apache-2.0, e do cartão
+ * `PosterTitle` do blits-example-app (https://github.com/lightning-js/blits-example-app),
+ * Copyright 2023 Comcast Cable Communications Management, LLC, Apache-2.0.
+ * Mudanças: o foco é decidido pela página (prop `indice`), não pelo foco do Blits; itens
+ * virtualizados com `:range`; deslize desligado com a tecla segurada; o cartão deixou de
+ * ser um componente e virou elementos simples no for-loop (ver abaixo).
  */
 import Blits from '@lightningjs/blits'
 
-import Cartao from './Cartao.js'
-
 /**
- * Trilho horizontal de cartões. O cartão em foco fica fixo na borda do palco e quem
- * desliza é o trilho. Só ficam montados o cartão anterior ao foco e os 3 seguintes
- * (os visíveis + 1 adiantado): as fotos só são pedidas para eles.
+ * Trilho horizontal de cartões (design-system §5.4). O cartão em foco fica fixo na borda
+ * do palco e quem desliza é o trilho. Só ficam montados o cartão anterior ao foco e os 3
+ * seguintes (os visíveis + 1 adiantado): as fotos só são pedidas para eles. Com a tecla
+ * segurada, só os 3 visíveis (`enxuta`).
+ *
+ * Cartão: faixa de texto fixa (título em até 2 linhas, alinhado embaixo pelo `mount`, e
+ * linha de apoio) + foto 2:1. O foco só troca a cor e o sublinhado do título, na hora; a
+ * borda de foco é uma moldura só, fixa no palco (pages/Inicio.js).
+ *
+ * Desempenho: cada cartão é um grupo de elementos, não um componente. Um componente por
+ * cartão criava estado, computed e efeitos a cada montagem (5 por linha nova), e esse era
+ * o maior custo ao descer de linha em CPU lenta. O texto já vem pronto (paraCartao).
+ * O ícone de "sem imagem" fica sempre por baixo da foto: aparece se ela não existir ou
+ * falhar, sem estado por cartão.
  */
 export default Blits.Component('Linha', {
-  components: {
-    Cartao,
-  },
   template: `
     <Element :x.transition="{value: $indice * -800, duration: $duracao, easing: 'ease-out'}">
-      <Cartao
+      <Element
         :for="(item, index) in $itens"
-        :range="{from: $inicio, to: $indice + 4}"
+        :range="{from: $inicio, to: $fim}"
         key="$item.link"
         :x="$index * 800"
-        item="$item"
-        comEditoria="$comEditoria"
-        :focado="$ativa && $index === $indice"
-      />
+      >
+        <Text
+          :content="$ativa && $index === $indice ? $item.tituloFoco : $item.titulo"
+          :rich="$ativa && $index === $indice"
+          font="$$theme.get('fonte.negrito')"
+          size="42"
+          lineheight="52.5"
+          letterspacing="-0.42"
+          maxwidth="736"
+          maxlines="2"
+          x="12"
+          y="105"
+          mount="{y: 1}"
+          :color="$ativa && $index === $indice ? $$theme.get('cor.foco') : $$theme.get('cor.repouso')"
+        />
+        <Layout x="12" y="113" h="32">
+          <Text
+            :content="$item.editoria"
+            font="$$theme.get('fonte.media')"
+            size="26"
+            lineheight="32"
+            letterspacing="1.56"
+            color="$$theme.get('cor.repouso')"
+          />
+          <Text
+            :content="$item.apoio"
+            font="$$theme.get('fonte.media')"
+            size="26"
+            lineheight="32"
+            color="$$theme.get('cor.repouso')"
+          />
+        </Layout>
+        <Element x="12" y="169" w="736" h="368" color="$$theme.get('cor.neutro')">
+          <Element
+            src="icons/sem-imagem.svg"
+            x="320"
+            y="136"
+            w="96"
+            h="96"
+            color="$$theme.get('cor.iconeFallback')"
+          />
+          <Element :src="$item.imagem" fit="cover" w="736" h="368" />
+        </Element>
+      </Element>
     </Element>
   `,
   props: {
-    /** @type {import('../../domain/materias.js').Materia[]} */
+    /** @type {import('../../domain/materias.js').CartaoVisao[]} */
     itens: [],
     indice: 0,
     /** true quando o foco está nesta linha (zona de cartões e linha ativa) */
     ativa: false,
-    comEditoria: false,
     /** duração do deslize em ms (0 com a tecla segurada) */
     duracao: 180,
+    /**
+     * Tecla segurada: monta só os 3 cartões visíveis (sem o anterior, cortado à esquerda,
+     * nem o adiantado). Cada linha nova custa 40% menos enquanto se rola rápido; os outros
+     * entram quando a tecla é solta.
+     */
+    enxuta: false,
   },
   computed: {
     inicio() {
-      return Math.max(0, this.indice - 1)
+      return this.enxuta ? this.indice : Math.max(0, this.indice - 1)
+    },
+    fim() {
+      return this.indice + (this.enxuta ? 3 : 4)
     },
   },
 })

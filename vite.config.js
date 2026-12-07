@@ -1,5 +1,7 @@
 /// <reference types="vite/client" />
 
+import { readdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig } from 'vite'
 import legacy from '@vitejs/plugin-legacy'
 // @ts-expect-error: o pacote não publica tipos para o plugin do Vite
@@ -10,6 +12,22 @@ import blitsVitePlugins from '@lightningjs/blits/vite'
 // (o Chrome só os tem a partir do 61). O fetch existe desde o Chrome 42, então
 // o polyfill whatwg-fetch do guia do renderer (escrito para o Chrome 38) não entra.
 const ALVO_LEGADO = ['chrome >= 52']
+
+/**
+ * Tira do build as fontes-fonte: o .ttf e o charset (.config.json) só servem para o
+ * plugin do Blits gerar o atlas MSDF; em execução só o .msdf.json e o .msdf.png são
+ * pedidos. São ~1,2 MB a menos no pacote instalado na TV.
+ */
+const semFontesFonte = {
+  name: 'read-on-tv:sem-fontes-fonte',
+  apply: /** @type {const} */ ('build'),
+  closeBundle() {
+    const pasta = join('dist', 'fonts')
+    for (const arquivo of readdirSync(pasta)) {
+      if (/\.ttf$|\.config\.json$/.test(arquivo)) rmSync(join(pasta, arquivo))
+    }
+  },
+}
 
 export default defineConfig(({ command }) => ({
   base: './',
@@ -24,6 +42,7 @@ export default defineConfig(({ command }) => ({
         modernPolyfills: false,
         renderLegacyChunks: true,
       }),
+    semFontesFonte,
   ].filter(Boolean),
   // Só o backend WebGL no bundle: o Canvas não é usado (ver docs/desempenho.md).
   blits: {
@@ -33,8 +52,7 @@ export default defineConfig(({ command }) => ({
     mainFields: ['browser', 'module', 'jsnext:main', 'jsnext'],
   },
   build: {
-    // Saída moderna: ES2019 (recomendado no guia de navegadores do renderer).
-    target: 'es2019',
+    // O alvo do build é definido pelo plugin legacy (targets acima).
     sourcemap: false,
     reportCompressedSize: false,
   },

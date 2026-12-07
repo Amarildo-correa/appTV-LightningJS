@@ -3,6 +3,7 @@
  * carregar, e nunca dentro de um tratamento de tecla.
  */
 import { ABAS, ABA_TODAS, EDITORIAS, POR_LINHA } from './catalogo.js'
+import { tempoRelativo } from './tempo.js'
 
 /**
  * @typedef {Object} Materia
@@ -16,7 +17,7 @@ import { ABAS, ABA_TODAS, EDITORIAS, POR_LINHA } from './catalogo.js'
 /**
  * @typedef {Object} Linha
  * @property {string} id - único por aba (chave do for-loop de linhas)
- * @property {Materia[]} itens
+ * @property {CartaoVisao[]} itens
  * @property {number} indice - cartão em foco, lembrado ao sair e voltar
  */
 
@@ -50,12 +51,13 @@ export function juntarFeeds(feeds) {
 /**
  * Linhas de tamanho fixo (POR_LINHA); uma sobra final com menos de 3 entra na anterior.
  *
- * @param {Materia[]} itens
+ * @template {{link: string}} T
+ * @param {T[]} itens
  * @param {string} prefixo - prefixo do id das linhas (a aba)
- * @returns {Linha[]}
+ * @returns {{id: string, itens: T[], indice: number}[]}
  */
 export function montarLinhas(itens, prefixo) {
-  /** @type {Materia[][]} */
+  /** @type {T[][]} */
   const grupos = []
   for (let i = 0; i < itens.length; i += POR_LINHA) {
     const grupo = itens.slice(i, i + POR_LINHA)
@@ -94,3 +96,36 @@ export function materiasPorAba(todas) {
  */
 export const rotuloEditoria = (editoria) =>
   EDITORIAS[editoria] ? EDITORIAS[editoria].toUpperCase() : ''
+
+/**
+ * @typedef {Object} CartaoVisao
+ * @property {string} link - chave do for-loop
+ * @property {string} titulo
+ * @property {string} tituloFoco - título com a marcação de sublinhado do foco (Rich Text)
+ * @property {string} editoria - rótulo em maiúsculas, ou '' (dentro de uma editoria)
+ * @property {string} apoio - tempo relativo, com " | " antes quando há editoria
+ * @property {string} imagem
+ */
+
+/**
+ * Texto pronto para desenhar um cartão, calculado uma vez por aba (não a cada cartão
+ * montado): o trilho usa elementos simples, sem um componente com computed por cartão.
+ * Na aba "Últimas" a linha de apoio mostra a editoria; dentro de uma editoria, só o tempo.
+ *
+ * @param {Materia} m
+ * @param {boolean} comEditoria
+ * @param {number} [agora]
+ * @returns {CartaoVisao}
+ */
+export function paraCartao(m, comEditoria, agora) {
+  const editoria = comEditoria ? rotuloEditoria(m.editoria) : ''
+  const tempo = tempoRelativo(m.data, agora)
+  return {
+    link: m.link,
+    titulo: m.titulo,
+    tituloFoco: '[u]' + m.titulo + '[/u]',
+    editoria,
+    apoio: editoria !== '' && tempo !== '' ? ' | ' + tempo : tempo,
+    imagem: m.imagem,
+  }
+}

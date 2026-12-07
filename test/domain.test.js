@@ -5,6 +5,7 @@ import { ABAS, ABA_INICIAL, NAV, NAV_INICIO } from '../src/domain/catalogo.js'
 import {
   juntarFeeds,
   montarLinhas,
+  paraCartao,
   materiasPorAba,
   rotuloEditoria,
 } from '../src/domain/materias.js'
@@ -160,4 +161,24 @@ test('foco: ↓ nas abas sem linhas não sai das abas', () => {
   const e0 = { ...estadoInicial(ABA_INICIAL, NAV_INICIO), zona: 'abas' }
   const r = proximoFoco(e0, 'down', { ...ctx, tamanhos: [] })
   assert.equal(r.estado.zona, 'abas')
+})
+
+test('paraCartao: apoio com editoria só na aba Últimas; título de foco sublinhado', () => {
+  const agora = Date.UTC(2026, 11, 7, 12, 0)
+  const m = {
+    titulo: 'Título',
+    link: 'l1',
+    imagem: 'x.webp',
+    data: agora - 3 * 3600000,
+    editoria: 'esportes',
+  }
+  const com = paraCartao(m, true, agora)
+  assert.equal(com.editoria, 'ESPORTES')
+  assert.equal(com.apoio, ' | há 3 h')
+  assert.equal(com.tituloFoco, '[u]Título[/u]')
+  const sem = paraCartao(m, false, agora)
+  assert.equal(sem.editoria, '')
+  assert.equal(sem.apoio, 'há 3 h')
+  // Só de ultimasnoticias: sem rótulo de editoria nem separador
+  assert.equal(paraCartao({ ...m, editoria: 'ultimasnoticias' }, true, agora).apoio, 'há 3 h')
 })

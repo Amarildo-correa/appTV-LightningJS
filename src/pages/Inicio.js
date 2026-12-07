@@ -7,7 +7,7 @@ import Esqueleto from '../components/conteudo/Esqueleto.js'
 import Destino from '../components/conteudo/Destino.js'
 import Recado from '../components/feedback/Recado.js'
 import { ABAS, ABA_INICIAL, ABA_TODAS, NAV, NAV_INICIO } from '../domain/catalogo.js'
-import { materiasPorAba, montarLinhas } from '../domain/materias.js'
+import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.js'
 import { estadoInicial, proximoFoco } from '../domain/navegacao.js'
 import { carregarMaterias } from '../services/agenciaBrasil.js'
 import { duracao, geo } from '../theme/tokens.js'
@@ -40,9 +40,22 @@ const inicial = estadoInicial(ABA_INICIAL, NAV_INICIO)
 let timerRecado = 0
 
 /**
+ * Tecla segurada: true entre o processamento de uma repetição e o próximo quadro. As
+ * repetições que chegam nesse intervalo são descartadas, para não acumular trabalho em
+ * TV lenta (a repetição do controle chega a cada 30–50 ms; um quadro pode levar mais).
+ */
+let aguardandoQuadro = false
+const liberarQuadro = () => {
+  aguardandoQuadro = false
+}
+
+/**
  * Tela inicial (docs/spec.md §2–§6). O foco do Blits fica sempre aqui: a página trata as
  * teclas, pede o próximo estado à máquina de foco (domain/navegacao.js) e aplica o
  * resultado no estado reativo. Os componentes filhos só desenham, a partir de props.
+ *
+ * A moldura de foco é uma só, fixa onde fica o cartão em foco (y = 150 + 157) e atrás
+ * das linhas: a foto cobre o miolo e sobram a borda de 6 px e o respiro.
  */
 export default Blits.Component('Inicio', {
   components: {
@@ -70,6 +83,15 @@ export default Blits.Component('Inicio', {
         />
         <Element w="1704" h="1080" clipping="true">
           <Element
+            :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto'"
+            y="307"
+            w="760"
+            h="392"
+            color="$$theme.get('cor.foco')"
+          >
+            <Element x="6" y="6" w="748" h="380" color="$$theme.get('cor.fundo')" />
+          </Element>
+          <Element
             :show="$noInicio"
             :y.transition="{value: 150 - $linhaAtiva * 629, duration: $durNav, easing: 'ease-out'}"
             :alpha.transition="{value: $alphaLinhas, duration: $durPiscaLinhas}"
@@ -83,8 +105,8 @@ export default Blits.Component('Inicio', {
               :itens="$linha.itens"
               :indice="$index === $linhaAtiva ? $indiceAtivo : $linha.indice"
               :ativa="$zona === 'cartoes' && $index === $linhaAtiva"
-              :comEditoria="$comEditoria"
               :duracao="$durNav"
+              :enxuta="$segurando"
             />
           </Element>
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
@@ -165,9 +187,6 @@ export default Blits.Component('Inicio', {
     linhaDe() {
       return Math.max(0, this.linhaAtiva - 1)
     },
-    comEditoria() {
-      return ABAS[this.abaSel].id === ABA_TODAS
-    },
     rotuloDestino() {
       return NAV[this.navIndice].rotulo
     },
@@ -177,8 +196,8 @@ export default Blits.Component('Inicio', {
   },
   hooks: {
     ready() {
-      // Só no dev: acesso ao estado pelo console e pelos testes no navegador.
-      if (import.meta.env.DEV) window.__inicio = this
+      // Acesso ao estado pelos testes no navegador: no dev, ou no build com ?teste=1.
+      if (import.meta.env.DEV || /[?&]teste=1/.test(location.search)) window.__inicio = this
       // Esqueleto só se a rede demorar mais que 300 ms (evita piscar).
       this.$setTimeout(() => {
         if (this.estado === 'carregando') this.estado = 'esqueleto'
@@ -205,7 +224,16 @@ export default Blits.Component('Inicio', {
      */
     linhasDaAba(aba) {
       const id = ABAS[aba].id
-      return montarLinhas(porAba[id] || [], id)
+      // Texto dos cartões calculado aqui, uma vez por aba (o tempo relativo é atualizado a
+      // cada troca de aba), e não a cada cartão montado.
+      const comEditoria = id === ABA_TODAS
+      const agora = Date.now()
+      const materias = porAba[id] || []
+      const cartoes = []
+      for (let i = 0; i < materias.length; i++) {
+        cartoes.push(paraCartao(materias[i], comEditoria, agora))
+      }
+      return montarLinhas(cartoes, id)
     },
 
     /**
@@ -221,6 +249,11 @@ export default Blits.Component('Inicio', {
       }
       // Teclas ignoradas enquanto não houver matérias.
       if (this.estado !== 'pronto') return soltar
+      if (segurando) {
+        if (aguardandoQuadro) return soltar
+        aguardandoQuadro = true
+        requestAnimationFrame(liberarQuadro)
+      }
 
       const linhas = this.linhas
       const indices = []
