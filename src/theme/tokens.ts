@@ -14,14 +14,14 @@ export const cor = {
   foco: '#F5C542', // EXCLUSIVO do foco do controle
   iconeFallback: '#7A7A7A', // ícone do quadro sem imagem; decorativo, 3,07:1 sobre neutro
   regua: '#525252', // régua sob as abas; decorativa, 2,40:1
-}
+} as const
 
 /** Famílias MSDF registradas em app/configuracao.js (Inter: substituta livre da Söhne). */
 export const fonte = {
   media: 'inter-500',
   semi: 'inter-600',
   negrito: 'inter-700',
-}
+} as const
 
 export const tipo = {
   titulo: { tamanho: 42, altura: 52.5, espacamento: -0.42 },
@@ -31,14 +31,17 @@ export const tipo = {
   logo: { tamanho: 86, espacamento: -1.72 },
   recado: { tamanho: 28 },
   erro: { tamanho: 36 },
-}
+} as const
+
+const RAIL = 208
+const RAIL_ABERTA = 480
 
 export const geo = {
   tela: { w: 1920, h: 1080 },
   margemX: 96,
   margemY: 54,
-  rail: 208,
-  railAberta: 480,
+  rail: RAIL,
+  railAberta: RAIL_ABERTA,
   focoX: 216,
   focoY: 150,
   cartao: 760,
@@ -59,10 +62,9 @@ export const geo = {
   aba: { altura: 56, padding: 28, vao: 12, traco: 4 },
   regua: 2,
   navItem: { w: 320, h: 72, padding: 20, icone: 36, vaoIcone: 24, vao: 12, traco: 3 },
-}
-
-/** Deslocamento do palco com a coluna aberta: 480 − 208 = 272 px. */
-geo.empurraPalco = geo.railAberta - geo.rail
+  /** Deslocamento do palco com a coluna aberta: 480 − 208 = 272 px. */
+  empurraPalco: RAIL_ABERTA - RAIL,
+} as const
 
 export const duracao = {
   coluna: 280, // abrir/fechar a coluna e a piscada de troca de conteúdo (--duracao)
@@ -70,6 +72,6 @@ export const duracao = {
   recado: 200,
   recadoVisivel: 4500, // tempo para ler a 3 m
   atrasoEsqueleto: 300,
-}
+} as const
 
 export default { cor, fonte, tipo, geo, duracao }

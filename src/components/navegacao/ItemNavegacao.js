@@ -6,7 +6,7 @@
  */
 import Blits from '@lightningjs/blits'
 
-import { cor } from '../../theme/tokens.js'
+import { cor } from '../../theme/tokens.ts'
 
 /**
  * Item da coluna de navegação: 320×72, ícone de 36 px em x=20 e rótulo 24 px depois.

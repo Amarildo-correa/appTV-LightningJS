@@ -6,7 +6,7 @@
  */
 import Blits from '@lightningjs/blits'
 
-import { cor } from '../../theme/tokens.js'
+import { cor } from '../../theme/tokens.ts'
 
 /**
  * Aba de editoria: 56 px de altura, texto 28 px depois da borda. Mede a largura do texto

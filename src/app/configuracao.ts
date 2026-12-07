@@ -2,17 +2,18 @@
  * Configurações de launch do Blits, escolhidas para TV de entrada
  * (justificativas em docs/desempenho.md).
  */
-import { TECLAS } from './teclas.js'
-import { cor, fonte } from '../theme/tokens.js'
+import type { Settings } from '@lightningjs/blits'
+
+import { TECLAS } from './teclas.ts'
+import { cor, fonte } from '../theme/tokens.ts'
 
 const dev = import.meta.env.DEV
 
 /** `?fps=1` mostra o FPS no console; `?narrador=1` liga a leitura em voz alta; `?inspetor=1` (dev). */
-const parametro = (nome) =>
+const parametro = (nome: string): boolean =>
   typeof location !== 'undefined' && new RegExp('[?&]' + nome + '=1').test(location.search)
 
-/** @type {import('@lightningjs/blits').Settings} */
-export const configuracao = {
+export const configuracao: Settings = {
   w: 1920,
   h: 1080,
   // A tela é desenhada em 1920×1080 e o Blits ajusta a escala à altura real do aparelho

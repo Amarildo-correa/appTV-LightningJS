@@ -5,7 +5,7 @@
  * Voltar (docs/spec.md §3): Escape, Backspace, GoBack e BrowserBack viram `back`,
  * e também as teclas Voltar dos controles de webOS (461) e Tizen (10009).
  */
-export const TECLAS = {
+export const TECLAS: Record<number, string> = {
   27: 'back', // Escape (no padrão do Blits seria `escape`)
   166: 'back', // BrowserBack
   461: 'back', // LG webOS
