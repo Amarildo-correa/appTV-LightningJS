@@ -1,6 +1,6 @@
 # Design system — Read on TV (Lightning 3 + Blits)
 
-Medidas, cores e tipografia são os de [disposable-base/docs/design-system.md](../disposable-base/docs/design-system.md). No app, os valores vivem em `src/theme/tokens.js` e são lidos por `$$theme.get(...)` nos templates (`this.$theme` no JS). O visual já foi aprovado.
+Medidas, cores e tipografia são os de [disposable-base/docs/design-system.md](../disposable-base/docs/design-system.md). No app, os valores vivem em `src/theme/tokens.ts` e são lidos por `$$theme.get(...)` nos templates (`this.$theme` no JS). O visual já foi aprovado.
 
 ## Diferenças em relação à maquete
 

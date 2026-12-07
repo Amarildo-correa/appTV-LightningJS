@@ -13,12 +13,12 @@ O comportamento é o da maquete: [disposable-base/docs/spec.md](../disposable-ba
 
 | Assunto | Arquivo |
 |---|---|
-| Foco, teclas, abas, linhas, moldura | `src/pages/Inicio.js` |
+| Foco, teclas, abas, linhas, moldura | `src/pages/Inicio.ts` |
 | Coluna e destinos | `src/components/` |
-| Linha de cartões (virtualizada) | `src/components/conteudo/Linha.js` |
-| Regras puras (tempo relativo, texto do cartão) | `src/domain/materias.js` |
+| Linha de cartões (virtualizada) | `src/components/conteudo/Linha.ts` |
+| Regras puras (tempo relativo, texto do cartão) | `src/domain/materias.ts` |
 | RSS | `src/services/` |
-| Tokens visuais | `src/theme/tokens.js` |
+| Tokens visuais | `src/theme/tokens.ts` |
 
 ## Desvios da spec original
 

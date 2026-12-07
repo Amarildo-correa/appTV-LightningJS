@@ -5,7 +5,7 @@ Prioridade do projeto: TV fraca e antiga. Medido no Chromium 52.0.2743.0 (build 
 ## Decisões
 
 1. **Sem componente por cartão.** Os cartões são elementos simples no for-loop da `Linha`. Era o maior custo ao descer de linha.
-2. **Texto do cartão pronto.** `paraCartao()` (`src/domain/materias.js`) roda uma vez por aba, não por montagem.
+2. **Texto do cartão pronto.** `paraCartao()` (`src/domain/materias.ts`) roda uma vez por aba, não por montagem.
 3. **Moldura de foco única** no palco, em vez de 2 retângulos por cartão.
 4. **Tecla segurada:** repetições que chegam antes do próximo quadro são descartadas (rAF); a prop `enxuta` da `Linha` monta só os 3 cartões visíveis. Os demais montam ao soltar a tecla.
 5. **Virtualização** das linhas e `gpuMemory` com teto de 96 MB: o renderer não redimensiona imagens, e cada foto de 1170×700 ocupa ~3,3 MB de GPU.
