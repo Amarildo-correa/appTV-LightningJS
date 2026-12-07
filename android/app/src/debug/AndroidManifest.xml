@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
+  <!-- Só no debug: o preview do PC (http://10.0.2.2:4174) não tem HTTPS. -->
+  <application
+    android:usesCleartextTraffic="true"
+    tools:replace="android:usesCleartextTraffic" />
+</manifest>

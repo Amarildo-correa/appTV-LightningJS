@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Fundo igual ao do app (cor.fundo), sem barra: nada pisca entre a abertura e a primeira tela. -->
+  <style name="Theme.ReadOnTV" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/fundo</item>
+    <item name="android:statusBarColor">@color/fundo</item>
+    <item name="android:navigationBarColor">@color/fundo</item>
+  </style>
+</resources>

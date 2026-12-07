@@ -1,6 +1,6 @@
 // Mede FPS no app aberto no emulador: teclas reais (adb input keyevent) + quadros via requestAnimationFrame.
-// Uso: node tools/emulador-webview/medir.mjs [rodadas=3]
-// Pré-requisitos: app aberto (abrir.sh) e preview no ar (README). Node >= 24 (WebSocket nativo).
+// Uso: node android/tools/medir.mjs [rodadas=3]
+// Pré-requisitos: app aberto (abrir.sh) e, se abriu o preview, ele no ar (README). Node >= 24 (WebSocket nativo).
 import { execSync } from 'node:child_process'
 
 const PORTA = 9444

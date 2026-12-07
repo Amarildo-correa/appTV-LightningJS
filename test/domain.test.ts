@@ -189,7 +189,7 @@ test('paraCartao: apoio com editoria só na aba Últimas; título de foco sublin
   assert.equal(paraCartao({ ...m, editoria: 'ultimasnoticias' }, true, agora).apoio, 'há 3 h')
 })
 
-import { escalaDoPalco } from '../src/domain/escala.ts'
+import { escalaDoPalco, qualidadeDoBuffer } from '../src/domain/escala.ts'
 
 test('escalaDoPalco: cabe o palco 1920×1080 em qualquer viewport', () => {
   assert.deepEqual(escalaDoPalco(1920, 1080, 1920, 1080), { fator: 1, qualidade: 1 })
@@ -200,4 +200,25 @@ test('escalaDoPalco: cabe o palco 1920×1080 em qualquer viewport', () => {
   // 4K em dpr 1: buffer fica em 1920×1080.
   assert.deepEqual(escalaDoPalco(3840, 2160, 1920, 1080), { fator: 2, qualidade: 0.5 })
   assert.deepEqual(escalaDoPalco(0, 0, 1920, 1080), { fator: 1, qualidade: 1 })
+})
+
+test('qualidadeDoBuffer: dpr ≥ 2 e ≥ 4 núcleos usam min(dpr, 1.5); o resto, o padrão', () => {
+  const tv4k = { dpr: 2, nucleos: 4 }
+  // TV 4K (viewport 1920×1080 CSS, dpr 2): buffer 2880×1620.
+  assert.deepEqual(escalaDoPalco(1920, 1080, 1920, 1080, tv4k), { fator: 1, qualidade: 1.5 })
+  assert.equal(qualidadeDoBuffer(1, { dpr: 3, nucleos: 8 }), 1.5)
+  assert.equal(qualidadeDoBuffer(1, { dpr: 2, nucleos: 8 }), 1.5)
+  // dpr 1.75 (< 2): cai no padrão. CPU fraca: padrão.
+  assert.equal(qualidadeDoBuffer(1, { dpr: 1.75, nucleos: 8 }), 1)
+  assert.equal(qualidadeDoBuffer(1, { dpr: 2, nucleos: 2 }), 1)
+  // Padrão com o canvas maior que o palco: 1/fator (buffer 1920×1080).
+  assert.equal(qualidadeDoBuffer(2, { dpr: 1, nucleos: 8 }), 0.5)
+  assert.equal(qualidadeDoBuffer(2), 0.5)
+  // ?qualidade= vence tudo; inválido é ignorado.
+  assert.equal(qualidadeDoBuffer(1, { dpr: 1, nucleos: 2, forcada: 2 }), 2)
+  assert.equal(qualidadeDoBuffer(1, { dpr: 2, nucleos: 8, forcada: 1 }), 1)
+  assert.equal(qualidadeDoBuffer(1, { dpr: 1, nucleos: 2, forcada: 0 }), 1)
+  assert.equal(qualidadeDoBuffer(1, { dpr: 1, nucleos: 2, forcada: NaN }), 1)
+  // Viewport zerada não escala, mesmo em 4K.
+  assert.deepEqual(escalaDoPalco(0, 0, 1920, 1080, tv4k), { fator: 1, qualidade: 1 })
 })

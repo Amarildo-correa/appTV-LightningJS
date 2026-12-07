@@ -5,6 +5,7 @@
 import type { Settings } from '@lightningjs/blits'
 
 import { escalaDoPalco } from '../domain/escala.ts'
+import { escalaAtual } from './painel.ts'
 import { TECLAS } from './teclas.ts'
 import { cor, fonte } from '../theme/tokens.ts'
 
@@ -15,19 +16,14 @@ const parametro = (nome: string): boolean =>
   typeof location !== 'undefined' && new RegExp('[?&]' + nome + '=1').test(location.search)
 
 // Viewport em px CSS (já descontada a densidade): 1920×1080 numa TV a 160 dpi, 960×540 a 320.
-const escala = escalaDoPalco(
-  typeof window === 'undefined' ? 1920 : window.innerWidth,
-  typeof window === 'undefined' ? 1080 : window.innerHeight,
-  1920,
-  1080
-)
+const escala = typeof window === 'undefined' ? escalaDoPalco(1920, 1080, 1920, 1080) : escalaAtual()
 
 export const configuracao: Settings = {
   w: 1920,
   h: 1080,
   // A tela é desenhada em 1920×1080 e o canvas é escalado para caber inteiro na viewport
   // (o padrão do Blits só acerta alturas exatas, como 720 ou 1080, e corta as outras).
-  // O buffer nunca passa de 1920×1080: menos pixels para o GPU preencher.
+  // Buffer em no máximo 1920×1080, salvo painel denso com CPU boa (4K: 2880×1620) ou ?qualidade=.
   pixelRatio: escala.fator,
   renderQuality: escala.qualidade,
   debugLevel: dev ? 1 : 0,

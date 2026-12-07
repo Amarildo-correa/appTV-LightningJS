@@ -3,7 +3,7 @@
  * redimensionada, troca de resolução ou de densidade na TV). Na abertura a escala vem de
  * `configuracao.ts`; aqui só se repete o cálculo e se aplica no renderizador.
  */
-import { escalaDoPalco } from '../domain/escala.ts'
+import { escalaAtual } from './painel.ts'
 
 interface OpcoesDeEscala {
   deviceLogicalPixelRatio: number
@@ -47,13 +47,13 @@ const ESPERA_MS = 150
  * de ouvir. Parado, não custa nada; cada troca de escala recria o buffer do canvas.
  */
 export const acompanharViewport = (renderizador: Renderizador): (() => void) => {
-  let fatorAtual = escalaDoPalco(window.innerWidth, window.innerHeight, 1920, 1080).fator
+  let atual = escalaAtual()
   let espera: ReturnType<typeof setTimeout> | undefined
 
   const aplicar = (): void => {
-    const escala = escalaDoPalco(window.innerWidth, window.innerHeight, 1920, 1080)
-    if (escala.fator === fatorAtual) return
-    fatorAtual = escala.fator
+    const escala = escalaAtual()
+    if (escala.fator === atual.fator && escala.qualidade === atual.qualidade) return
+    atual = escala
     renderizador.setOptions({
       deviceLogicalPixelRatio: escala.fator,
       devicePhysicalPixelRatio: escala.qualidade,

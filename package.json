@@ -17,7 +17,10 @@
     "lint:fix": "eslint \"src/**/*.{js,ts}\" \"test/**/*.{js,ts}\" vite.config.ts --fix",
     "format": "prettier --write .",
     "postinstall": "husky",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "android:build": "npm run build && cd android && gradlew assembleDebug",
+    "android:abrir": "bash android/tools/abrir.sh",
+    "android:medir": "node android/tools/medir.mjs"
   },
   "dependencies": {
     "@lightningjs/blits": "^2.17.1"
