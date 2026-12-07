@@ -8,14 +8,14 @@ import Blits from '@lightningjs/blits'
 
 import type { Destino } from '../../domain/tipos.ts'
 
-import { cor } from '../../theme/tokens.ts'
+import { cor, geo } from '../../theme/tokens.ts'
 
 /**
  * Item da coluna de navegação: 320×72, ícone de 36 px em x=20 e rótulo 24 px depois.
  * Os dois ícones (contorno e sólido) ficam carregados e só trocam de alpha: o foco muda
  * no mesmo quadro da tecla, sem esperar textura.
  *
- * Traço de 5 px na base do bloco ícone + rótulo (y=58, base em 63): só sob o ícone com a coluna
+ * Traço (`geo.traco`) na base do bloco ícone + rótulo (base em y=63): só sob o ícone com a coluna
  * fechada, até o fim do rótulo com ela aberta.
  */
 export default Blits.Component('ItemNavegacao', {
@@ -51,8 +51,9 @@ export default Blits.Component('ItemNavegacao', {
       />
       <Element
         x="20"
-        y="58"
-        h="5"
+        y="63"
+        mount="{y: 1}"
+        :h="$traco"
         :w.transition="{value: $aberta ? 60 + $larguraRotulo : 36, duration: $duracao}"
         :color="$corItem"
         :alpha="$solido ? 1 : 0"
@@ -75,6 +76,9 @@ export default Blits.Component('ItemNavegacao', {
     }
   },
   computed: {
+    traco() {
+      return geo.traco
+    },
     alphaRotulo() {
       // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
       if (this.aberta) return 1

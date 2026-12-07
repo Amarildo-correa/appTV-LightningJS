@@ -169,7 +169,7 @@ test('foco: ↓ nas abas sem linhas não sai das abas', () => {
   assert.equal(r.estado.zona, 'abas')
 })
 
-test('paraCartao: apoio com editoria só na aba Últimas; título de foco sublinhado', () => {
+test('paraCartao: apoio com editoria só na aba Últimas', () => {
   const agora = Date.UTC(2026, 11, 7, 12, 0)
   const m = {
     titulo: 'Título',
@@ -181,7 +181,6 @@ test('paraCartao: apoio com editoria só na aba Últimas; título de foco sublin
   const com = paraCartao(m, true, agora)
   assert.equal(com.editoria, 'ESPORTES')
   assert.equal(com.apoio, ' | há 3 h')
-  assert.equal(com.tituloFoco, '[u]Título[/u]')
   const sem = paraCartao(m, false, agora)
   assert.equal(sem.editoria, '')
   assert.equal(sem.apoio, 'há 3 h')

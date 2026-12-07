@@ -18,8 +18,8 @@ import type { CartaoVisao } from '../../domain/tipos.ts'
  * segurada, só os 3 visíveis (`enxuta`).
  *
  * Cartão: faixa de texto fixa (título em até 2 linhas, alinhado embaixo pelo `mount`, e
- * linha de apoio) + foto 2:1. O foco só troca a cor e o sublinhado do título, na hora; a
- * borda de foco é uma moldura só, fixa no palco (pages/Inicio.js).
+ * linha de apoio) + foto 2:1. O foco só troca a cor do título, na hora; a borda de
+ * foco e o sublinhado do título são desenhados uma vez só, fixos no palco (pages/Inicio.ts).
  *
  * Desempenho: cada cartão é um grupo de elementos, não um componente. Um componente por
  * cartão criava estado, computed e efeitos a cada montagem (5 por linha nova), e esse era
@@ -37,8 +37,7 @@ export default Blits.Component('Linha', {
         :x="$index * 800"
       >
         <Text
-          :content="$ativa && $index === $indice ? $item.tituloFoco : $item.titulo"
-          :rich="$ativa && $index === $indice"
+          :content="$item.titulo"
           font="$$theme.get('fonte.negrito')"
           size="42"
           lineheight="52.5"

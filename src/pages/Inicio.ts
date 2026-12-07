@@ -122,6 +122,29 @@ export default Blits.Component('Inicio', {
             <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
             <Element x="754" y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
           </Element>
+          <Text
+            :content="$tituloAtivo"
+            font="$$theme.get('fonte.negrito')"
+            size="42"
+            lineheight="52.5"
+            letterspacing="-0.42"
+            maxwidth="736"
+            maxlines="2"
+            x="12"
+            y="255"
+            mount="{y: 1}"
+            alpha="0.001"
+            @loaded="$medirTitulo"
+          />
+          <Element
+            :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto'"
+            x="12"
+            y="253"
+            mount="{y: 1}"
+            :w="$larguraTitulo"
+            :h="$traco"
+            color="$$theme.get('cor.foco')"
+          />
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
             :show="$noInicio && $estado === 'erro'"
@@ -175,9 +198,19 @@ export default Blits.Component('Inicio', {
       durPiscaPalco: 0,
       recado: '',
       recadoVisivel: false,
+      /** largura do título em foco (medida num Text invisível), para o sublinhado */
+      larguraTitulo: 0,
     }
   },
   computed: {
+    traco() {
+      return geo.traco
+    },
+    tituloAtivo() {
+      const linha = this.linhas[this.linhaAtiva]
+      const item = linha && linha.itens[this.indiceAtivo]
+      return item ? item.titulo : ''
+    },
     aberta() {
       return this.zona === 'nav'
     },
@@ -230,6 +263,10 @@ export default Blits.Component('Inicio', {
     },
   },
   methods: {
+    medirTitulo(dimensoes: { w: number }) {
+      if (dimensoes.w > 0) this.larguraTitulo = dimensoes.w
+    },
+
     linhasDaAba(aba: number): LinhaDados[] {
       const id = ABAS[aba].id
       // Texto dos cartões calculado aqui, uma vez por aba (o tempo relativo é atualizado a

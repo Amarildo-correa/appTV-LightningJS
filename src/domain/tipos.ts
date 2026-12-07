@@ -21,8 +21,6 @@ export interface CartaoVisao {
   /** Chave do for-loop. */
   id: string
   titulo: string
-  /** Título com a marcação de sublinhado do foco (Rich Text). */
-  tituloFoco: string
   /** Rótulo em maiúsculas, ou '' (dentro de uma editoria). */
   editoria: string
   /** Tempo relativo, com " | " antes quando há editoria. */

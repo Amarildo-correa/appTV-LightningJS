@@ -79,7 +79,6 @@ export function paraCartao(m: Materia, comEditoria: boolean, agora?: number): Ca
   return {
     id: m.id,
     titulo: m.titulo,
-    tituloFoco: '[u]' + m.titulo + '[/u]',
     editoria,
     apoio: editoria !== '' && tempo !== '' ? ' | ' + tempo : tempo,
     imagem: m.imagem,

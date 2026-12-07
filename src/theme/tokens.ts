@@ -59,9 +59,11 @@ export const geo = {
   passoX: 800, // cartão + vão
   passoY: 629, // cartão + entre linhas
   janela: 1704, // 1920 − focoX
-  aba: { altura: 56, padding: 28, vao: 12, traco: 4 },
+  /** Espessura do traço de foco: item da coluna, aba e sublinhado do título do cartão. */
+  traco: 6,
+  aba: { altura: 56, padding: 28, vao: 12 },
   regua: 2,
-  navItem: { w: 320, h: 72, padding: 20, icone: 36, vaoIcone: 24, vao: 12, traco: 3 },
+  navItem: { w: 320, h: 72, padding: 20, icone: 36, vaoIcone: 24, vao: 12 },
   /** Deslocamento do palco com a coluna aberta: 480 − 208 = 272 px. */
   empurraPalco: RAIL_ABERTA - RAIL,
 } as const
