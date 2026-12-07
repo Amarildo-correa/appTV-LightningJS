@@ -123,7 +123,7 @@ export default Blits.Component('Inicio', {
             <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
             <Element x="754" y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
           </Element>
-          <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" :pulso="$durPulso" />
+          <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" :pisca="$piscaTitulo" />
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
             :show="$noInicio && $estado === 'erro'"
@@ -173,6 +173,8 @@ export default Blits.Component('Inicio', {
       segurando: false,
       alphaLinhas: 1,
       durPiscaLinhas: 0,
+      /** tempo apagado do sublinhado ao trocar de título: só ao mudar de linha (cima/baixo) */
+      piscaTitulo: 0,
       alphaPalco: 1,
       durPiscaPalco: 0,
       recado: '',
@@ -210,9 +212,6 @@ export default Blits.Component('Inicio', {
     },
     durNav() {
       return this.segurando || reduzido ? 0 : duracao.nav
-    },
-    durPulso() {
-      return this.segurando || reduzido ? 0 : duracao.pulso
     },
     durColuna() {
       return reduzido ? 0 : duracao.coluna
@@ -307,6 +306,10 @@ export default Blits.Component('Inicio', {
         nav: NAV,
         navInicio: NAV_INICIO,
       })
+
+      // Definido antes de aplicar o estado: o sublinhado lê `pisca` quando o título muda.
+      const mudouLinha = s.linhaAtiva !== this.linhaAtiva
+      this.piscaTitulo = mudouLinha && !segurando && !reduzido ? duracao.pisca : 0
 
       if (efeito && efeito.tipo === 'aba') {
         this.trocarAba(s.abaSel)

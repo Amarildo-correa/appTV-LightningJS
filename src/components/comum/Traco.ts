@@ -34,6 +34,8 @@ export default Blits.Component('Traco', {
     largura: 0,
     focado: false,
     ativo: false,
+    /** piscada: traço transparente (alpha 0), com foco, largura e cor intactos */
+    apagado: false,
     /** transição da largura, em ms (a coluna abrindo estica o traço do item) */
     duracao: 0,
   },
@@ -52,7 +54,8 @@ export default Blits.Component('Traco', {
       // Lê as duas props antes de decidir (o Blits só observa o que foi lido).
       const focado = this.focado
       const ativo = this.ativo
-      return (focado || ativo) && this.largura > 0
+      const opaco = !this.apagado
+      return (focado || ativo) && this.largura > 0 && opaco
     },
   },
 })

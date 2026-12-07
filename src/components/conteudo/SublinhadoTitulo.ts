@@ -3,11 +3,8 @@ import Blits from '@lightningjs/blits'
 import Traco from '../comum/Traco.ts'
 import { geo, tipo } from '../../theme/tokens.ts'
 
-/** Opacidade do sublinhado no início do pulso. */
-const PULSO_ALPHA = 0.25
-
-/** Timer do pulso (um título novo reinicia o pulso). */
-let timerPulso: ReturnType<typeof setTimeout> | 0 = 0
+/** Timer da piscada (um título novo reinicia a piscada). */
+let timerPisca: ReturnType<typeof setTimeout> | 0 = 0
 
 /** Números por glyph no layout SDF simples do renderer: x, y, w, h, u, v, uw, vh. */
 const PASSO_GLYPH = 8
@@ -75,10 +72,8 @@ export default Blits.Component('SublinhadoTitulo', {
         alpha="0.001"
         @loaded="$medir"
       />
-      <Element :alpha.transition="{value: $alphaPulso, duration: $durPulsoAtual}">
-        <Traco x="12" :y="$yUltima" estilo="titulo" :largura="$larguraUltima" :focado="$mostrarUltima" />
-        <Traco x="12" :y="$yPrimeira" estilo="titulo" :largura="$larguraPrimeira" :focado="$mostrarPrimeira" />
-      </Element>
+      <Traco x="12" :y="$yUltima" estilo="titulo" :largura="$larguraUltima" :focado="$mostrarUltima" :apagado="$apagado" />
+      <Traco x="12" :y="$yPrimeira" estilo="titulo" :largura="$larguraPrimeira" :focado="$mostrarPrimeira" :apagado="$apagado" />
     </Element>
   `,
   components: {
@@ -88,8 +83,8 @@ export default Blits.Component('SublinhadoTitulo', {
     titulo: '',
     /** traço visível (cartão em foco, na tela e com matérias carregadas) */
     ativo: false,
-    /** duração do pulso ao trocar de título, em ms (0 desliga: tecla segurada, movimento reduzido) */
-    pulso: 0,
+    /** tempo apagado ao trocar de título, em ms (0 desliga: tecla segurada, movimento reduzido) */
+    pisca: 0,
   },
   state() {
     return {
@@ -97,8 +92,7 @@ export default Blits.Component('SublinhadoTitulo', {
       larguraPrimeira: 0,
       larguraUltima: 0,
       alturaTexto: 0,
-      alphaPulso: 1,
-      durPulsoAtual: 0,
+      apagado: false,
     }
   },
   computed: {
@@ -137,6 +131,12 @@ export default Blits.Component('SublinhadoTitulo', {
       return this.ativo && medido && duasLinhas
     },
   },
+  watch: {
+    // Qualquer troca de título (esquerda, direita, cima, baixo, aba) pisca o sublinhado.
+    titulo() {
+      this.piscar()
+    },
+  },
   methods: {
     medir(dimensoes: { w: number; h: number }, elemento?: unknown) {
       // Texto vazio ou escondido avisa com largura 0: ignorar.
@@ -146,23 +146,17 @@ export default Blits.Component('SublinhadoTitulo', {
       this.larguraUltima = linhas ? linhas[linhas.length - 1] || dimensoes.w : dimensoes.w
       this.largura = dimensoes.w
       this.alturaTexto = dimensoes.h
-      this.pulsar()
     },
 
-    /**
-     * Pulso leve ao trocar de título: os traços caem para `PULSO_ALPHA` na hora e voltam a 1
-     * no tempo de `pulso`. Só os traços: o título e o cartão não mudam.
-     */
-    pulsar() {
-      if (!(this.pulso > 0)) return
-      if (timerPulso) this.$clearTimeout(timerPulso)
-      this.durPulsoAtual = 0
-      this.alphaPulso = PULSO_ALPHA
-      timerPulso = this.$setTimeout(() => {
-        timerPulso = 0
-        this.durPulsoAtual = this.pulso
-        this.alphaPulso = 1
-      }, 16)
+    /** Piscada ao trocar de título: deixa os traços transparentes por `pisca` ms e volta. */
+    piscar() {
+      if (!(this.pisca > 0)) return
+      if (timerPisca) this.$clearTimeout(timerPisca)
+      this.apagado = true
+      timerPisca = this.$setTimeout(() => {
+        timerPisca = 0
+        this.apagado = false
+      }, this.pisca)
     },
   },
 })
