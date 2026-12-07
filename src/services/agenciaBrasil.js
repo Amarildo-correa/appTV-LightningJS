@@ -3,8 +3,8 @@
  * O servidor responde com `Access-Control-Allow-Origin: *`, tanto para o RSS quanto
  * para as imagens; sem isso nem o fetch nem a textura WebGL funcionariam.
  */
-import { FEEDS, urlDoFeed } from '../domain/catalogo.js'
-import { juntarFeeds } from '../domain/materias.js'
+import { FEEDS, urlDoFeed } from '../domain/catalogo.ts'
+import { juntarFeeds } from '../domain/materias.ts'
 
 /** Tempo máximo por feed. Feito com Promise.race: AbortController só existe no Chrome 66+. */
 const TEMPO_LIMITE_MS = 15000
@@ -13,7 +13,7 @@ const TEMPO_LIMITE_MS = 15000
  * Converte o XML de um feed em matérias.
  * @param {string} xml
  * @param {string} feed
- * @returns {import('../domain/materias.js').Materia[]}
+ * @returns {import('../domain/tipos.ts').Materia[]}
  */
 export function lerXml(xml, feed) {
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
@@ -50,7 +50,7 @@ const limparTitulo = (t) => t.replace(/\[/g, '(').replace(/\]/g, ')').replace(/\
 
 /**
  * @param {string} feed
- * @returns {Promise<import('../domain/materias.js').Materia[]>}
+ * @returns {Promise<import('../domain/tipos.ts').Materia[]>}
  */
 async function lerFeed(feed) {
   const pedido = fetch(urlDoFeed(feed)).then((r) => {
@@ -67,7 +67,7 @@ async function lerFeed(feed) {
  * Pede os 12 feeds em paralelo; um feed que falha é ignorado. Sem Promise.allSettled
  * (Chrome 76+): cada pedido já trata o próprio erro.
  *
- * @returns {Promise<import('../domain/materias.js').Materia[]>}
+ * @returns {Promise<import('../domain/tipos.ts').Materia[]>}
  */
 export async function carregarMaterias() {
   /** @type {string[]} */

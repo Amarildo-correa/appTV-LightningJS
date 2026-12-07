@@ -3,12 +3,14 @@
  * Regras em docs/spec.md §4 (dados) e §2 (estrutura).
  */
 
+import type { Aba, Destino } from './tipos.ts'
+
 /**
  * Feeds da Agência Brasil em ordem de prioridade. Uma matéria que aparece em vários
  * fica com a editoria do primeiro; as editorias específicas vêm antes de "geral" e
  * "ultimasnoticias".
  */
-export const FEEDS = [
+export const FEEDS: string[] = [
   'politica',
   'economia',
   'saude',
@@ -23,11 +25,11 @@ export const FEEDS = [
   'ultimasnoticias',
 ]
 
-/** @param {string} feed */
-export const urlDoFeed = (feed) => `https://agenciabrasil.ebc.com.br/rss/${feed}/feed.xml`
+export const urlDoFeed = (feed: string): string =>
+  `https://agenciabrasil.ebc.com.br/rss/${feed}/feed.xml`
 
 /** Rótulo de cada editoria, na ordem das abas (depois de "Últimas"). */
-export const EDITORIAS = {
+export const EDITORIAS: Record<string, string> = {
   politica: 'Política',
   economia: 'Economia',
   saude: 'Saúde',
@@ -45,12 +47,11 @@ export const EDITORIAS = {
 export const ABA_TODAS = 'todas'
 
 /** Política e Economia ficam antes de "Últimas" (aparecem como peek à esquerda). */
-const ABAS_ANTES = ['politica', 'economia']
+const ABAS_ANTES: string[] = ['politica', 'economia']
 
-const abasEditoria = Object.keys(EDITORIAS).map((id) => ({ id, rotulo: EDITORIAS[id] }))
+const abasEditoria: Aba[] = Object.keys(EDITORIAS).map((id) => ({ id, rotulo: EDITORIAS[id] }))
 
-/** @type {{id: string, rotulo: string}[]} */
-export const ABAS = [
+export const ABAS: Aba[] = [
   ...abasEditoria.filter((a) => ABAS_ANTES.indexOf(a.id) !== -1),
   { id: ABA_TODAS, rotulo: 'Últimas' },
   ...abasEditoria.filter((a) => ABAS_ANTES.indexOf(a.id) === -1),
@@ -62,9 +63,8 @@ export const ABA_INICIAL = ABAS.findIndex((a) => a.id === ABA_TODAS)
 /**
  * Destinos da coluna de navegação. `icone` é o nome do arquivo em public/icons
  * (`<icone>.svg` em contorno e `<icone>-solido.svg` preenchido).
- * @type {{id: string, rotulo: string, grupo: 'meio'|'base', icone: string}[]}
  */
-export const NAV = [
+export const NAV: Destino[] = [
   { id: 'busca', rotulo: 'Busca', grupo: 'meio', icone: 'busca' },
   { id: 'inicio', rotulo: 'Início', grupo: 'meio', icone: 'inicio' },
   { id: 'inscricoes', rotulo: 'Inscrições', grupo: 'meio', icone: 'inscricoes' },

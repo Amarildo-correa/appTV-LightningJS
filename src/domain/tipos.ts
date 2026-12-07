@@ -1,0 +1,84 @@
+/**
+ * Tipos de dados do app, num só lugar: quem lê o código entende o formato de uma
+ * matéria, de uma linha ou do estado do foco sem abrir as funções que os usam.
+ */
+
+/** Matéria já lida do RSS (docs/spec.md §4). */
+export interface Materia {
+  titulo: string
+  /** Identidade da matéria (chave dos for-loops). */
+  link: string
+  /** URL da foto, ou '' se não houver. */
+  imagem: string
+  /** Publicação em ms (epoch); NaN se inválida. */
+  data: number
+  /** Id do feed de origem. */
+  editoria: string
+}
+
+/** Texto pronto para desenhar um cartão, calculado uma vez por aba. */
+export interface CartaoVisao {
+  /** Chave do for-loop. */
+  link: string
+  titulo: string
+  /** Título com a marcação de sublinhado do foco (Rich Text). */
+  tituloFoco: string
+  /** Rótulo em maiúsculas, ou '' (dentro de uma editoria). */
+  editoria: string
+  /** Tempo relativo, com " | " antes quando há editoria. */
+  apoio: string
+  imagem: string
+}
+
+/** Linha de cartões (trilho). */
+export interface Linha<T = CartaoVisao> {
+  /** Único por aba (chave do for-loop de linhas). */
+  id: string
+  itens: T[]
+  /** Cartão em foco, lembrado ao sair e voltar. */
+  indice: number
+}
+
+export interface Aba {
+  id: string
+  rotulo: string
+}
+
+/** Destino da coluna de navegação. */
+export interface Destino {
+  id: string
+  rotulo: string
+  grupo: 'meio' | 'base'
+  /** Nome do arquivo em public/icons (`<icone>.svg` e `<icone>-solido.svg`). */
+  icone: string
+}
+
+/** Zonas de foco (docs/spec.md §3). */
+export type Zona = 'nav' | 'abas' | 'cartoes'
+
+export type Tecla = 'left' | 'right' | 'up' | 'down' | 'enter' | 'back'
+
+export interface EstadoFoco {
+  zona: Zona
+  /** Zona de onde se entrou na coluna (para voltar). */
+  zonaAnterior: Zona
+  /** Item da coluna em foco = destino atual. */
+  navIndice: number
+  /** Aba em foco. */
+  abaIndice: number
+  /** Aba selecionada (conteúdo na tela). */
+  abaSel: number
+  linhaAtiva: number
+  /** Cartão em foco de cada linha. */
+  indices: number[]
+}
+
+export interface ContextoFoco {
+  /** Quantos cartões tem cada linha da aba atual. */
+  tamanhos: number[]
+  numAbas: number
+  nav: { rotulo: string }[]
+  navInicio: number
+}
+
+export type Efeito = { tipo: 'avisar'; texto: string } | { tipo: 'aba'; indice: number } | null

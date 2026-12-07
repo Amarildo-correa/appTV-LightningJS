@@ -1,7 +1,7 @@
 import Blits from '@lightningjs/blits'
 
 import Aba from './Aba.js'
-import { ABAS } from '../../domain/catalogo.js'
+import { ABAS } from '../../domain/catalogo.ts'
 
 /** Cada aba: texto + 2 × 28 de padding; 12 px entre abas. */
 const PADDING = 56

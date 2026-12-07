@@ -1,18 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { ABAS, ABA_INICIAL, NAV, NAV_INICIO } from '../src/domain/catalogo.js'
+import { ABAS, ABA_INICIAL, NAV, NAV_INICIO } from '../src/domain/catalogo.ts'
 import {
   juntarFeeds,
   montarLinhas,
   paraCartao,
   materiasPorAba,
   rotuloEditoria,
-} from '../src/domain/materias.js'
-import { tempoRelativo } from '../src/domain/tempo.js'
-import { estadoInicial, proximoFoco, AVISO_LEITURA, avisoDestino } from '../src/domain/navegacao.js'
+} from '../src/domain/materias.ts'
+import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from '../src/domain/tipos.ts'
+import { tempoRelativo } from '../src/domain/tempo.ts'
+import { estadoInicial, proximoFoco, AVISO_LEITURA, avisoDestino } from '../src/domain/navegacao.ts'
 
-const m = (link, data, editoria = 'geral', titulo = 't' + link) => ({
+const m = (link: string, data: number, editoria = 'geral', titulo = 't' + link) => ({
   titulo,
   link,
   imagem: '',
@@ -82,9 +83,14 @@ test('tempoRelativo', () => {
   assert.equal(tempoRelativo(NaN, agora), '')
 })
 
-const ctx = { tamanhos: [10, 12, 4], numAbas: ABAS.length, nav: NAV, navInicio: NAV_INICIO }
-const ir = (e, ...teclas) => {
-  let r = { estado: e, efeito: null }
+const ctx: ContextoFoco = {
+  tamanhos: [10, 12, 4],
+  numAbas: ABAS.length,
+  nav: NAV,
+  navInicio: NAV_INICIO,
+}
+const ir = (e: EstadoFoco, ...teclas: Tecla[]) => {
+  let r: { estado: EstadoFoco; efeito: Efeito } = { estado: e, efeito: null }
   for (const t of teclas) r = proximoFoco(r.estado, t, ctx)
   return r
 }
@@ -143,7 +149,7 @@ test('foco: ↑ na linha 0 vai às abas; passar o foco troca a aba e zera as lin
 })
 
 test('foco: ← na 1ª aba abre a coluna; Voltar nas abas abre a coluna', () => {
-  const e0 = { ...estadoInicial(0, NAV_INICIO), zona: 'abas' }
+  const e0: EstadoFoco = { ...estadoInicial(0, NAV_INICIO), zona: 'abas' }
   assert.equal(ir(e0, 'left').estado.zona, 'nav')
   assert.equal(ir(e0, 'back').estado.zona, 'nav')
   assert.equal(ir(e0, 'back', 'right').estado.zona, 'abas')
@@ -158,7 +164,7 @@ test('foco: Voltar nos cartões sobe para as abas e para a linha 0; OK avisa', (
 })
 
 test('foco: ↓ nas abas sem linhas não sai das abas', () => {
-  const e0 = { ...estadoInicial(ABA_INICIAL, NAV_INICIO), zona: 'abas' }
+  const e0: EstadoFoco = { ...estadoInicial(ABA_INICIAL, NAV_INICIO), zona: 'abas' }
   const r = proximoFoco(e0, 'down', { ...ctx, tamanhos: [] })
   assert.equal(r.estado.zona, 'abas')
 })

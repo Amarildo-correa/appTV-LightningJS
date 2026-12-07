@@ -80,7 +80,7 @@ export default Blits.Component('Linha', {
     </Element>
   `,
   props: {
-    /** @type {import('../../domain/materias.js').CartaoVisao[]} */
+    /** @type {import('../../domain/tipos.ts').CartaoVisao[]} */
     itens: [],
     indice: 0,
     /** true quando o foco está nesta linha (zona de cartões e linha ativa) */

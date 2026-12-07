@@ -6,9 +6,9 @@ import Linha from '../components/conteudo/Linha.js'
 import Esqueleto from '../components/conteudo/Esqueleto.js'
 import Destino from '../components/conteudo/Destino.js'
 import Recado from '../components/feedback/Recado.js'
-import { ABAS, ABA_INICIAL, ABA_TODAS, NAV, NAV_INICIO } from '../domain/catalogo.js'
-import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.js'
-import { estadoInicial, proximoFoco } from '../domain/navegacao.js'
+import { ABAS, ABA_INICIAL, ABA_TODAS, NAV, NAV_INICIO } from '../domain/catalogo.ts'
+import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.ts'
+import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
 import { carregarMaterias } from '../services/agenciaBrasil.js'
 import { duracao, geo } from '../theme/tokens.js'
 
@@ -30,7 +30,7 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
 /**
  * Matérias de cada aba, calculadas uma vez ao carregar. Ficam fora do estado reativo:
  * só as linhas da aba atual passam pelo Proxy.
- * @type {Record<string, import('../domain/materias.js').Materia[]>}
+ * @type {Record<string, import('../domain/tipos.ts').Materia[]>}
  */
 let porAba = {}
 
@@ -51,7 +51,7 @@ const liberarQuadro = () => {
 
 /**
  * Tela inicial (docs/spec.md §2–§6). O foco do Blits fica sempre aqui: a página trata as
- * teclas, pede o próximo estado à máquina de foco (domain/navegacao.js) e aplica o
+ * teclas, pede o próximo estado à máquina de foco (domain/navegacao.ts) e aplica o
  * resultado no estado reativo. Os componentes filhos só desenham, a partir de props.
  *
  * A moldura de foco é uma só, fixa onde fica o cartão em foco (y = 150 + 157) e atrás
@@ -153,7 +153,7 @@ export default Blits.Component('Inicio', {
        * no próprio objeto, lido quando a linha ativa muda.
        */
       indiceAtivo: 0,
-      /** @type {import('../domain/materias.js').Linha[]} */
+      /** @type {import('../domain/tipos.ts').Linha[]} */
       linhas: [],
       /** tecla segurada (repetição automática): trilhos pulam na hora, sem piscadas */
       segurando: false,
@@ -220,7 +220,7 @@ export default Blits.Component('Inicio', {
   methods: {
     /**
      * @param {number} aba
-     * @returns {import('../domain/materias.js').Linha[]}
+     * @returns {import('../domain/tipos.ts').Linha[]}
      */
     linhasDaAba(aba) {
       const id = ABAS[aba].id
@@ -238,7 +238,7 @@ export default Blits.Component('Inicio', {
 
     /**
      * Aplica uma tecla: pede o próximo estado à máquina de foco e copia o resultado.
-     * @param {import('../domain/navegacao.js').Tecla} tecla
+     * @param {import('../domain/tipos.ts').Tecla} tecla
      * @param {KeyboardEvent} [e]
      */
     tecla(tecla, e) {

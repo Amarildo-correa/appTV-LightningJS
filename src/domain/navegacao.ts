@@ -6,42 +6,12 @@
  * Há sempre um item com foco, em uma de três zonas: `nav`, `abas` ou `cartoes`.
  */
 
-/** @typedef {'nav'|'abas'|'cartoes'} Zona */
-/** @typedef {'left'|'right'|'up'|'down'|'enter'|'back'} Tecla */
-
-/**
- * @typedef {Object} EstadoFoco
- * @property {Zona} zona
- * @property {Zona} zonaAnterior - zona de onde se entrou na coluna (para voltar)
- * @property {number} navIndice - item da coluna em foco = destino atual
- * @property {number} abaIndice - aba em foco
- * @property {number} abaSel - aba selecionada (conteúdo na tela)
- * @property {number} linhaAtiva
- * @property {number[]} indices - cartão em foco de cada linha
- */
-
-/**
- * @typedef {Object} Contexto
- * @property {number[]} tamanhos - quantos cartões tem cada linha da aba atual
- * @property {number} numAbas
- * @property {{rotulo: string}[]} nav
- * @property {number} navInicio
- */
-
-/**
- * @typedef {{tipo: 'avisar', texto: string} | {tipo: 'aba', indice: number} | null} Efeito
- */
+import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from './tipos.ts'
 
 export const AVISO_LEITURA = 'Leitura da matéria: fora desta prévia'
-/** @param {string} rotulo */
-export const avisoDestino = (rotulo) => `${rotulo}: tela fora desta prévia`
+export const avisoDestino = (rotulo: string): string => `${rotulo}: tela fora desta prévia`
 
-/**
- * @param {number} abaInicial
- * @param {number} navInicio
- * @returns {EstadoFoco}
- */
-export const estadoInicial = (abaInicial, navInicio) => ({
+export const estadoInicial = (abaInicial: number, navInicio: number): EstadoFoco => ({
   zona: 'cartoes',
   zonaAnterior: 'cartoes',
   navIndice: navInicio,
@@ -51,23 +21,16 @@ export const estadoInicial = (abaInicial, navInicio) => ({
   indices: [],
 })
 
-/**
- * @param {EstadoFoco} e
- * @returns {EstadoFoco}
- */
-const entrarNav = (e) => ({ ...e, zonaAnterior: e.zona, zona: 'nav' })
+const entrarNav = (e: EstadoFoco): EstadoFoco => ({ ...e, zonaAnterior: e.zona, zona: 'nav' })
 
-/**
- * @param {EstadoFoco} e
- * @param {Tecla} tecla
- * @param {Contexto} ctx
- * @returns {{estado: EstadoFoco, efeito: Efeito}}
- */
-export function proximoFoco(e, tecla, ctx) {
+export function proximoFoco(
+  e: EstadoFoco,
+  tecla: Tecla,
+  ctx: ContextoFoco
+): { estado: EstadoFoco; efeito: Efeito } {
   const numLinhas = ctx.tamanhos.length
-  /** @type {Efeito} */
-  let efeito = null
-  let s = e
+  let efeito: Efeito = null
+  let s: EstadoFoco = e
 
   if (e.zona === 'cartoes') {
     const indice = e.indices[e.linhaAtiva] || 0
@@ -119,13 +82,7 @@ export function proximoFoco(e, tecla, ctx) {
   return { estado: s, efeito }
 }
 
-/**
- * @param {EstadoFoco} e
- * @param {number} linha
- * @param {number} indice
- * @returns {EstadoFoco}
- */
-function comIndice(e, linha, indice) {
+function comIndice(e: EstadoFoco, linha: number, indice: number): EstadoFoco {
   const indices = e.indices.slice()
   indices[linha] = Math.max(0, indice)
   return { ...e, indices }

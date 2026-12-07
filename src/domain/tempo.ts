@@ -3,11 +3,9 @@
  * `agora` (< 1 min), `há N min` (< 60 min), `há N h` (< 24 h), `ontem` (< 48 h), depois `dd/mm`.
  * Data inválida ou no futuro → texto vazio.
  *
- * @param {number} instante - data da matéria em ms (epoch)
- * @param {number} [agora] - instante de referência em ms
- * @returns {string}
+ * `instante` é a data da matéria em ms (epoch); `agora`, o instante de referência.
  */
-export function tempoRelativo(instante, agora = Date.now()) {
+export function tempoRelativo(instante: number, agora: number = Date.now()): string {
   const min = Math.round((agora - instante) / 60000)
   if (!isFinite(min) || min < 0) return ''
   if (min < 1) return 'agora'
@@ -20,5 +18,4 @@ export function tempoRelativo(instante, agora = Date.now()) {
   return `${doisDigitos(d.getDate())}/${doisDigitos(d.getMonth() + 1)}`
 }
 
-/** @param {number} n */
-const doisDigitos = (n) => (n < 10 ? '0' + n : String(n))
+const doisDigitos = (n: number): string => (n < 10 ? '0' + n : String(n))

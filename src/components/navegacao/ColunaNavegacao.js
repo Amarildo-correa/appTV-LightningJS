@@ -8,7 +8,7 @@ import Blits from '@lightningjs/blits'
 
 import ItemNavegacao from './ItemNavegacao.js'
 import Logo from './Logo.js'
-import { NAV } from '../../domain/catalogo.js'
+import { NAV } from '../../domain/catalogo.ts'
 
 /**
  * Posição de cada item. A coluna tem tamanho fixo (480 px): abrir só mostra rótulos e
