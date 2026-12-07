@@ -61,7 +61,8 @@ const liberarQuadro = () => {
  * resultado no estado reativo. Os componentes filhos só desenham, a partir de props.
  *
  * A moldura de foco é uma só, fixa onde fica o cartão em foco (y = 150 + 157) e atrás
- * das linhas: a foto cobre o miolo e sobram a borda de 6 px e o respiro.
+ * das linhas: a foto cobre o miolo e sobram a borda de 6 px e o respiro. O anel de 6 px é
+ * redesenhado por cima das linhas (quatro barras), para a foto em movimento não passar sobre ele.
  */
 export default Blits.Component('Inicio', {
   components: {
@@ -114,6 +115,12 @@ export default Blits.Component('Inicio', {
               :duracao="$durNav"
               :enxuta="$segurando"
             />
+          </Element>
+          <Element :show="$noInicio && $zona === 'cartoes' && $estado === 'pronto'" y="307">
+            <Element w="760" h="6" color="$$theme.get('cor.foco')" />
+            <Element y="386" w="760" h="6" color="$$theme.get('cor.foco')" />
+            <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
+            <Element x="754" y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
           </Element>
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
