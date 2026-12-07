@@ -10,8 +10,8 @@
     "build": "vite build",
     "preview": "vite preview --host --port 4173",
     "test": "node --test test/",
-    "lint": "eslint \"src/**/*.js\" \"test/**/*.js\" \"scripts/**/*.js\"",
-    "lint:fix": "eslint \"src/**/*.js\" \"test/**/*.js\" \"scripts/**/*.js\" --fix",
+    "lint": "eslint \"src/**/*.js\" \"test/**/*.js\"",
+    "lint:fix": "eslint \"src/**/*.js\" \"test/**/*.js\" --fix",
     "format": "prettier --write .",
     "postinstall": "husky"
   },

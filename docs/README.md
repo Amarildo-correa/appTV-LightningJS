@@ -26,3 +26,10 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 - Novo projeto: `npm create @lightningjs/app`, depois `npm install` e `npm run dev`.
 - **Não** usar exemplos de Lightning 2 (`@lightningjs/core`, `@lightningjs/sdk`, `@lightningjs/cli`, `Lightning.Component`) — é outra API.
 - O `AGENTS.md` do repositório do Blits é para quem **desenvolve o framework**, não para quem faz apps.
+
+## Estrutura do projeto e comandos
+
+- `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.js` (dono do foco e das teclas), `src/theme/tokens.js`.
+- Docs do app: [spec.md](spec.md), [design-system.md](design-system.md), [desempenho.md](desempenho.md).
+- Comandos: `npm run dev`, `npm run build`, `npm run preview`, `npm test` (`node --test test/`), `npm run lint`.
+- Parâmetros de URL: `?fps=1` (contador de FPS), `?narrador=1`, `?teste=1` (expõe `window.__inicio` no build), `?inspetor=1` (inspetor do Blits, só no dev).
