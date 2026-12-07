@@ -1,0 +1,98 @@
+/*
+ * Adaptado de `Button` do blits-example-app (https://github.com/lightning-js/blits-example-app),
+ * Copyright 2023 Comcast Cable Communications Management, LLC, Apache-2.0.
+ * Mudanças: sem fundo nem `:effects` (removido no Blits v2); ícone + rótulo + traço inferior
+ * do design system (§5.1); o foco vem por prop, decidido pela página.
+ */
+import Blits from '@lightningjs/blits'
+
+import { cor } from '../../theme/tokens.js'
+
+/**
+ * Item da coluna de navegação: 320×72, ícone de 36 px em x=20 e rótulo 24 px depois.
+ * Os dois ícones (contorno e sólido) ficam carregados e só trocam de alpha: o foco muda
+ * no mesmo quadro da tecla, sem esperar textura.
+ *
+ * Traço de 3 px na base do bloco ícone + rótulo (y=60): só sob o ícone com a coluna
+ * fechada, até o fim do rótulo com ela aberta.
+ */
+export default Blits.Component('ItemNavegacao', {
+  template: `
+    <Element w="320" h="72">
+      <Element
+        :src="'icons/' + $item.icone + '.svg'"
+        x="17"
+        y="15"
+        w="42"
+        h="42"
+        :alpha="$solido ? 0 : 1"
+        :color="$corItem"
+      />
+      <Element
+        :src="'icons/' + $item.icone + '-solido.svg'"
+        x="17"
+        y="15"
+        w="42"
+        h="42"
+        :alpha="$solido ? 1 : 0"
+        :color="$corItem"
+      />
+      <Text
+        :content="$item.rotulo"
+        font="$$theme.get('fonte.semi')"
+        size="30"
+        lineheight="72"
+        x="80"
+        :color="$corItem"
+        :alpha.transition="{value: $alphaRotulo, duration: $duracao}"
+        @loaded="$medir"
+      />
+      <Element
+        x="20"
+        y="60"
+        h="3"
+        :w.transition="{value: $aberta ? 60 + $larguraRotulo : 36, duration: $duracao}"
+        :color="$corItem"
+        :alpha="$solido ? 1 : 0"
+      />
+    </Element>
+  `,
+  props: {
+    /** @type {{rotulo: string, icone: string}} */
+    item: {},
+    /** destino atual (o último item focado) */
+    ativo: false,
+    focado: false,
+    /** coluna aberta = foco na coluna (todos os itens sobem para `tinta`) */
+    aberta: false,
+    /** duração do abrir/fechar, em ms (0 com movimento reduzido) */
+    duracao: 280,
+  },
+  state() {
+    return {
+      larguraRotulo: 0,
+    }
+  },
+  computed: {
+    alphaRotulo() {
+      // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
+      if (this.aberta) return 1
+      return this.larguraRotulo > 0 ? 0 : 0.001
+    },
+    solido() {
+      return this.ativo || this.focado
+    },
+    corItem() {
+      if (this.focado) return cor.foco
+      return this.ativo || this.aberta ? cor.tinta : cor.repouso
+    },
+  },
+  methods: {
+    /** @param {{w: number}} dimensoes */
+    medir(dimensoes) {
+      // Medido uma vez, quando o texto fica pronto (nunca dentro de um tratamento de tecla).
+      // Um texto escondido (alpha 0) perde o layout e pode avisar com largura 0: ignorar.
+      if (dimensoes.w > 0) this.larguraRotulo = dimensoes.w
+    },
+  },
+})

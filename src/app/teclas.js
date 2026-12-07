@@ -1,0 +1,13 @@
+/**
+ * Mapa de teclas (keyCode → nome do evento de input do Blits). É mesclado ao mapa
+ * padrão do Blits (setas, Enter = 13, Backspace = 8 → `back`).
+ *
+ * Voltar (docs/spec.md §3): Escape, Backspace, GoBack e BrowserBack viram `back`,
+ * e também as teclas Voltar dos controles de webOS (461) e Tizen (10009).
+ */
+export const TECLAS = {
+  27: 'back', // Escape (no padrão do Blits seria `escape`)
+  166: 'back', // BrowserBack
+  461: 'back', // LG webOS
+  10009: 'back', // Samsung Tizen
+}
