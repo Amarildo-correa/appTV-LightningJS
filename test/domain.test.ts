@@ -11,7 +11,7 @@ import {
 } from '../src/domain/materias.ts'
 import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from '../src/domain/tipos.ts'
 import { tempoRelativo } from '../src/domain/tempo.ts'
-import { estadoInicial, proximoFoco, AVISO_LEITURA, avisoDestino } from '../src/domain/navegacao.ts'
+import { estadoInicial, proximoFoco, avisoDestino } from '../src/domain/navegacao.ts'
 
 const m = (id: string, data: number, editoria = 'geral', titulo = 't' + id) => ({
   titulo,
@@ -155,12 +155,12 @@ test('foco: ← na 1ª aba abre a coluna; Voltar nas abas abre a coluna', () => 
   assert.equal(ir(e0, 'back', 'right').estado.zona, 'abas')
 })
 
-test('foco: Voltar nos cartões sobe para as abas e para a linha 0; OK avisa', () => {
+test('foco: Voltar nos cartões sobe para as abas e para a linha 0; OK abre a matéria', () => {
   const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
   const r = ir(e0, 'down', 'down', 'back')
   assert.equal(r.estado.zona, 'abas')
   assert.equal(r.estado.linhaAtiva, 0)
-  assert.deepEqual(ir(e0, 'enter').efeito, { tipo: 'avisar', texto: AVISO_LEITURA })
+  assert.deepEqual(ir(e0, 'enter').efeito, { tipo: 'abrir' })
 })
 
 test('foco: ↓ nas abas sem linhas não sai das abas', () => {

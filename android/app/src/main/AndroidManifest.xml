@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Gravar a matéria aberta na fileira Watch Next (Play Next) da tela inicial da TV. -->
+  <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
   <!-- TV-MT: nada de tela de toque (nem outro hardware de celular) como requisito. -->
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -19,15 +21,24 @@
     <!--
       configChanges: trocar resolução ou densidade da TV não recria a Activity (a página não
       recarrega); o Read on TV reescala o palco no evento de resize.
+      singleTask: um deep link com o app aberto chega no onNewIntent e troca só a rota.
     -->
     <activity
       android:name=".MainActivity"
       android:configChanges="density|screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|navigation|uiMode"
       android:exported="true"
+      android:launchMode="singleTask"
       android:screenOrientation="landscape">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+      </intent-filter>
+      <!-- Deep link de cada tela: readontv://materia/<id> abre #/materia/<id> (usado no Watch Next). -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="readontv" android:host="materia" />
       </intent-filter>
     </activity>
   </application>

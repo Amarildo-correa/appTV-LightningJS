@@ -2,10 +2,13 @@
 // com $$theme.get(...), que o TypeScript não verifica (o template é texto).
 import type { ThemePlugin } from '@lightningjs/blits/plugins/theme'
 
-// Estado da página acessível pelos testes no navegador (?teste=1 ou dev).
 declare global {
   interface Window {
+    // Estado da página acessível pelos testes no navegador (?teste=1 ou dev).
     __inicio?: unknown
+    // Ponte com o app Android (src/app/ponte.ts).
+    readOnTV?: { voltar(): boolean }
+    ReadOnTVNativo?: { postMessage(mensagem: string): void }
   }
 }
 

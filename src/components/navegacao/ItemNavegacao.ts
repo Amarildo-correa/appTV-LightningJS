@@ -31,7 +31,7 @@ export default Blits.Component('ItemNavegacao', {
         :color="$corItem"
       />
       <Element
-        :src="'icons/' + $item.icone + '-solido.svg'"
+        :src="$srcSolido"
         x="17"
         y="15"
         w="42"
@@ -60,7 +60,7 @@ export default Blits.Component('ItemNavegacao', {
     </Element>
   `,
   props: {
-    item: {} as Pick<Destino, 'rotulo' | 'icone'>,
+    item: {} as Pick<Destino, 'rotulo' | 'icone' | 'solido'>,
     /** destino atual (o último item focado) */
     ativo: false,
     focado: false,
@@ -79,6 +79,11 @@ export default Blits.Component('ItemNavegacao', {
       // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
       if (this.aberta) return 1
       return this.larguraRotulo > 0 ? 0 : 0.001
+    },
+    /** Ícone do estado ativo/focado; sem versão sólida (`solido: false`), o mesmo contorno. */
+    srcSolido() {
+      const sufixo = this.item.solido === false ? '.svg' : '-solido.svg'
+      return 'icons/' + this.item.icone + sufixo
     },
     solido() {
       return this.ativo || this.focado

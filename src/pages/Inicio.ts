@@ -305,9 +305,19 @@ export default Blits.Component('Inicio', {
 
       if (trocouDestino) this.piscarPalco()
       if (efeito && efeito.tipo === 'avisar') this.avisar(efeito.texto)
-      else this.anunciarFoco()
+      else if (efeito && efeito.tipo === 'abrir') {
+        // OK segurado não abre a matéria de novo a cada repetição.
+        if (!segurando) this.abrirMateria()
+      } else this.anunciarFoco()
 
       return soltar
+    },
+
+    /** Abre a matéria do cartão em foco (rota `#/materia/:id`); o Início fica vivo por baixo. */
+    abrirMateria() {
+      const linha = this.linhas[this.linhaAtiva]
+      const cartao = linha && linha.itens[this.indiceAtivo]
+      if (cartao && cartao.id) this.$router.to('/materia/' + cartao.id)
     },
 
     trocarAba(aba: number) {

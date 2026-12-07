@@ -8,7 +8,6 @@
 
 import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from './tipos.ts'
 
-export const AVISO_LEITURA = 'Leitura da matéria: fora desta prévia'
 export const avisoDestino = (rotulo: string): string => `${rotulo}: tela fora desta prévia`
 
 export const estadoInicial = (abaInicial: number, navInicio: number): EstadoFoco => ({
@@ -47,7 +46,7 @@ export function proximoFoco(
           ? { ...e, zona: 'abas', abaIndice: e.abaSel }
           : { ...e, linhaAtiva: e.linhaAtiva - 1 }
     } else if (tecla === 'enter') {
-      efeito = { tipo: 'avisar', texto: AVISO_LEITURA }
+      efeito = { tipo: 'abrir' }
     } else if (tecla === 'back') {
       // Volta ao topo: abas, na aba selecionada, e a linha 0.
       s = { ...e, zona: 'abas', abaIndice: e.abaSel, linhaAtiva: 0 }

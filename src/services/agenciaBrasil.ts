@@ -60,11 +60,36 @@ async function lerFeed(feed: string): Promise<Materia[]> {
   return lerXml(await Promise.race([pedido, limite]), feed)
 }
 
+/** Carga em curso ou concluída: o Início e a matéria aberta por link usam a mesma. */
+let carga: Promise<Materia[]> | null = null
+
+/**
+ * Matérias de todos os feeds, pedidas uma vez por sessão. Se a carga falhar, a próxima
+ * chamada tenta de novo.
+ */
+export function carregarMaterias(): Promise<Materia[]> {
+  if (!carga) {
+    carga = pedirFeeds()
+    carga.catch(() => {
+      carga = null
+    })
+  }
+  return carga
+}
+
+/** Matéria pelo id do guid, ou null se não estiver nos feeds (ex.: link antigo). */
+export function buscarMateria(id: string): Promise<Materia | null> {
+  return carregarMaterias().then((todas) => {
+    for (let i = 0; i < todas.length; i++) if (todas[i].id === id) return todas[i]
+    return null
+  })
+}
+
 /**
  * Pede os 12 feeds em paralelo; um feed que falha é ignorado. Sem Promise.allSettled
  * (Chrome 76+): cada pedido já trata o próprio erro.
  */
-export async function carregarMaterias(): Promise<Materia[]> {
+async function pedirFeeds(): Promise<Materia[]> {
   const erros: string[] = []
   const feeds = await Promise.all(
     FEEDS.map((f) =>

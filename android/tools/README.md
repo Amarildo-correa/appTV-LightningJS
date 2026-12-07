@@ -11,7 +11,9 @@ Dentro do APK não há página nenhuma: a abertura e a tela de carregamento são
 
 Outros pontos:
 - O WebView do app só navega no host do servidor (TV-WB: não abre outro site nem o navegador).
-- Voltar fecha o app e leva à tela inicial da TV (TV-DB).
+- Voltar: o WebView não entrega essa tecla à página, então a Activity pergunta a ela (`window.readOnTV.voltar()`, `src/app/ponte.ts`). Na matéria, a página volta ao Início; na tela inicial, ou antes de o app aparecer, o app fecha e leva à tela inicial da TV (TV-DB).
+- Deep link de cada tela: `readontv://materia/<id>` abre `#/materia/<id>` (`Links.kt`). Com o app aberto (`singleTask`), chega no `onNewIntent` e troca só a rota, sem recarregar. Teste: `adb shell am start -a android.intent.action.VIEW -d 'readontv://materia/<id>'`.
+- Watch Next (Play Next): a página manda a matéria aberta ao app pela ponte `window.ReadOnTVNativo` (`addWebMessageListener`, só na origem do servidor), e `WatchNext.kt` grava um item com o deep link dela (`androidx.tvprovider`, permissão `WRITE_EPG_DATA`). Código pronto para o futuro: a gravação funciona, mas o Google TV só deve mostrar a fileira com o app publicado por uma conta de desenvolvedor. A diretriz do Watch Next limita os itens a filmes e episódios; notícia fica fora dela.
 - `configChanges` inclui `density|screenSize|smallestScreenSize|screenLayout`: trocar resolução ou densidade não recria a Activity, e o palco é reescalado ao vivo (`src/app/redimensionar.ts`).
 - Só o build de debug aceita uma URL pelo intent (`am start -d <url>`), permite HTTP (o preview do PC) e liga a depuração do WebView. O release abre sempre o `URL_APP`.
 - Projeto Gradle (Kotlin DSL, catálogo `gradle/libs.versions.toml`): `minSdk 31` (TV-PS), `targetSdk 37`, compilado com a `android-37.2`.

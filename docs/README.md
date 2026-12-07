@@ -29,7 +29,7 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 
 ## Estrutura do projeto e comandos
 
-- `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.ts` (dono do foco e das teclas), `src/theme/tokens.ts`. Tudo em TypeScript; os tipos de dados ficam em `src/domain/tipos.ts` e os plugins do Blits em `blits.d.ts`.
+- `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.ts` e `src/pages/Materia.ts` (donas do foco e das teclas; rotas `#/` e `#/materia/:id` em `src/App.ts`), `src/theme/tokens.ts`. Tudo em TypeScript; os tipos de dados ficam em `src/domain/tipos.ts` e os plugins do Blits em `blits.d.ts`.
 - Docs do app: [spec.md](spec.md), [design-system.md](design-system.md), [desempenho.md](desempenho.md).
 - Comandos: `npm run dev`, `npm run build`, `npm run preview`, `npm test` (`node --test test/`, roda `.ts` direto), `npm run typecheck` (`tsc --noEmit`), `npm run lint`.
 - Parâmetros de URL: `?fps=1` (contador de FPS), `?narrador=1`, `?teste=1` (expõe `window.__inicio` no build), `?inspetor=1` (inspetor do Blits, só no dev).

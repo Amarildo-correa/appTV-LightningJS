@@ -1,6 +1,7 @@
 package br.com.readontv.tv
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -23,6 +24,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import java.util.concurrent.Executors
 
 /**
  * O Read on TV vem do servidor (`BuildConfig.URL_APP`, o GitHub Pages): mudar a UI não exige
@@ -30,9 +34,16 @@ import androidx.core.view.WindowInsetsControllerCompat
  * mostrada por cima enquanto o app do servidor carrega por baixo, e sem rede.
  *
  * No build de debug, uma URL passada pelo intent (`am start -d <url>`) substitui a do servidor.
+ *
+ * Deep link `readontv://materia/<id>` (Watch Next, ver [WatchNext]): abre o app na rota
+ * `#/materia/<id>`; com o app já aberto (singleTask), troca só a rota, sem recarregar.
+ * Voltar é repassado à página (o WebView não entrega essa tecla a ela): se a página não o
+ * tratar, como na tela inicial, o app fecha (TV-DB).
  */
 class MainActivity : ComponentActivity() {
   private val principal = Handler(Looper.getMainLooper())
+  /** Gravações no Watch Next, fora da thread principal. */
+  private val disco = Executors.newSingleThreadExecutor()
   private var app: WebView? = null
   private var carregando: View? = null
   private var pontos: ImageView? = null
@@ -47,9 +58,9 @@ class MainActivity : ComponentActivity() {
     esconderBarras()
     abertoEm = SystemClock.uptimeMillis()
 
-    // TV-DB: Voltar leva à tela inicial da TV.
+    // TV-DB: Voltar leva à tela inicial da TV, salvo se a página o tratar (ex.: na matéria).
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-      override fun handleOnBackPressed() = finish()
+      override fun handleOnBackPressed() = voltar()
     })
 
     val appView = try {
@@ -81,6 +92,21 @@ class MainActivity : ComponentActivity() {
     appView.requestFocus()
   }
 
+  /** Deep link com o app aberto: troca a rota na página já carregada. */
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    val rota = Links.rota(intent.data) ?: return
+    val web = app ?: return
+    if (revelado) {
+      // A rota só tem dígitos e barras (Links.rota): segura dentro da string do script.
+      web.evaluateJavascript("location.hash = '#$rota'", null)
+    } else {
+      url = comRota(url, rota)
+      carregarApp()
+    }
+  }
+
   override fun onResume() {
     super.onResume()
     app?.onResume()
@@ -94,6 +120,7 @@ class MainActivity : ComponentActivity() {
   override fun onDestroy() {
     principal.removeCallbacksAndMessages(null)
     pararAnimacoes()
+    disco.shutdown()
     app?.destroy()
     carregando = null
     app = null
@@ -108,6 +135,30 @@ class MainActivity : ComponentActivity() {
       allowFileAccess = false
       allowContentAccess = false
     }
+    // Ponte página → app (window.ReadOnTVNativo), injetada só na origem do Read on TV e
+    // registrada antes do loadUrl. A página manda a matéria aberta; ela vai ao Watch Next.
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+      val origem = Uri.parse(url).let { "${it.scheme}://${it.authority}" }
+      WebViewCompat.addWebMessageListener(web, "ReadOnTVNativo", setOf(origem)) { _, mensagem, _, _, _ ->
+        val texto = mensagem.data
+        if (texto != null) disco.execute { WatchNext.gravar(applicationContext, texto) }
+      }
+    }
+  }
+
+  /**
+   * Voltar: pergunta à página se ela trata a tecla (src/app/ponte.ts). Antes de o app
+   * aparecer, ou se a página disser que não, fecha.
+   */
+  private fun voltar() {
+    val web = app
+    if (web == null || !revelado) {
+      finish()
+      return
+    }
+    web.evaluateJavascript("!!(window.readOnTV && window.readOnTV.voltar())") { tratou ->
+      if (tratou != "true") finish()
+    }
   }
 
   /**
@@ -119,14 +170,21 @@ class MainActivity : ComponentActivity() {
     app?.loadUrl(url)
   }
 
-  /** Release: sempre o servidor. Debug: a URL do intent, se houver. */
+  /**
+   * Release: sempre o servidor. Debug: a URL do intent, se houver. Com um deep link do app,
+   * a rota dele vai no hash.
+   */
   private fun urlDoApp(): String {
-    if (BuildConfig.DEBUG) {
-      val url = intent?.data
-      if (url != null && (url.scheme == "http" || url.scheme == "https")) return url.toString()
+    val dados = intent?.data
+    var base = BuildConfig.URL_APP
+    if (BuildConfig.DEBUG && dados != null && (dados.scheme == "http" || dados.scheme == "https")) {
+      base = dados.toString()
     }
-    return BuildConfig.URL_APP
+    val rota = Links.rota(dados) ?: return base
+    return comRota(base, rota)
   }
+
+  private fun comRota(url: String, rota: String) = url.substringBefore('#') + "#" + rota
 
   /** O app abriu sem erro: espera o canvas do Lightning existir e então tira a tela local. */
   private fun esperarCanvas(tentativa: Int = 0) {

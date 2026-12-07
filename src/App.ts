@@ -2,23 +2,32 @@ import Blits from '@lightningjs/blits'
 
 import { acompanharViewport, renderizadorDo } from './app/redimensionar.ts'
 import Inicio from './pages/Inicio.ts'
+import Materia from './pages/Materia.ts'
 
 /** Para de ouvir o resize da janela (só há um App). */
 let pararDeAcompanhar: (() => void) | null = null
 
 /**
- * Aplicação: só a tela inicial, sem router (os outros destinos da coluna são telas
- * provisórias dentro dela). O foco vai para o Inicio, que trata todas as teclas.
+ * Aplicação com duas rotas (hash): `#/` a tela inicial e `#/materia/:id` a matéria. O
+ * Início fica vivo (`keepAlive`) enquanto a matéria está na tela: ao voltar, aba, linha e
+ * cartão em foco são os mesmos. Os outros destinos da coluna seguem como telas
+ * provisórias dentro do Início. O foco vai para a página da rota, que trata as teclas.
+ *
+ * O app Android abre a matéria pelo deep link `readontv://materia/<id>`, que a Activity
+ * troca por `#/materia/<id>` (android/, Watch Next).
  */
 export default Blits.Application({
-  components: {
-    Inicio,
-  },
   template: `
     <Element w="1920" h="1080" color="$$theme.get('cor.fundo')">
-      <Inicio ref="inicio" />
+      <RouterView ref="rota" w="1920" h="1080" />
     </Element>
   `,
+  router: {
+    routes: [
+      { path: '/', component: Inicio, options: { keepAlive: true } },
+      { path: '/materia/:id', component: Materia },
+    ],
+  },
   hooks: {
     // Reescala o palco se a viewport mudar com o app aberto (ver app/redimensionar.ts).
     ready() {
@@ -30,10 +39,11 @@ export default Blits.Application({
       if (pararDeAcompanhar) pararDeAcompanhar()
       pararDeAcompanhar = null
     },
-    // O Launch dá o foco ao App depois do ready; ao recebê-lo, o App o repassa ao Inicio.
+    // O Launch dá o foco ao App depois do ready; o App o repassa ao RouterView, que o
+    // entrega à página da rota (ou o router a foca ao terminar de navegar).
     focus() {
-      const inicio = this.$select('inicio')
-      if (inicio && inicio.$focus) inicio.$focus()
+      const rota = this.$select('rota')
+      if (rota && rota.$focus) rota.$focus()
     },
   },
 })

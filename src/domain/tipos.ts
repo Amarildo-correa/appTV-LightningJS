@@ -51,6 +51,8 @@ export interface Destino {
   grupo: 'meio' | 'base'
   /** Nome do arquivo em public/icons (`<icone>.svg` e `<icone>-solido.svg`). */
   icone: string
+  /** false: o ícone não tem versão sólida (ex.: a seta do Voltar); usa o contorno. */
+  solido?: boolean
 }
 
 /** Zonas de foco (docs/spec.md §3). */
@@ -81,4 +83,6 @@ export interface ContextoFoco {
   navInicio: number
 }
 
-export type Efeito = { tipo: 'avisar'; texto: string } | { tipo: 'aba'; indice: number } | null
+/** `abrir`: OK num cartão abre a matéria em foco (a página resolve qual). */
+export type Efeito =
+  { tipo: 'avisar'; texto: string } | { tipo: 'aba'; indice: number } | { tipo: 'abrir' } | null

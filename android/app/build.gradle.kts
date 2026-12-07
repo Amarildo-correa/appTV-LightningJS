@@ -43,4 +43,7 @@ android {
 dependencies {
   implementation(libs.androidx.core.ktx)
   implementation(libs.androidx.activity.ktx)
+  // Watch Next (Play Next) e a ponte página → app com origem restrita.
+  implementation(libs.androidx.tvprovider)
+  implementation(libs.androidx.webkit)
 }
