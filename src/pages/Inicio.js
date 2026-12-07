@@ -9,7 +9,7 @@ import Recado from '../components/feedback/Recado.js'
 import { ABAS, ABA_INICIAL, ABA_TODAS, NAV, NAV_INICIO } from '../domain/catalogo.ts'
 import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.ts'
 import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
-import { carregarMaterias } from '../services/agenciaBrasil.js'
+import { carregarMaterias } from '../services/agenciaBrasil.ts'
 import { duracao, geo } from '../theme/tokens.js'
 
 /**
