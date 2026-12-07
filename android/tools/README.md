@@ -1,13 +1,13 @@
 # App Android TV / Google TV
 
-App Kotlin com uma `Activity` e um `WebView` em tela cheia (sem Compose e sem Leanback). O Read on TV **vem do servidor**: o workflow `.github/workflows/pages.yml` publica o `dist/` no GitHub Pages a cada push na `main`, e o app abre `https://amarildo-correa.github.io/appTV-LightningJS/` (`URL_APP` em `android/app/build.gradle.kts`). Mudar a UI não exige nova versão na loja, e o APK de release fica em ~440 KB.
+App Kotlin com uma `Activity` e um `WebView` em tela cheia (sem Compose e sem Leanback). O Read on TV **vem do servidor**: o workflow `.github/workflows/pages.yml` publica o `dist/` no GitHub Pages a cada push na `main`, e o app abre `https://amarildo-correa.github.io/appTV-LightningJS/` (`URL_APP` em `android/app/build.gradle.kts`). Mudar a UI não exige nova versão na loja, e o APK de release fica em ~404 KB.
 
-Dentro do APK só há `app/src/main/assets/carregando.html`, servida pelo `WebViewAssetLoader` (`https://appassets.androidplatform.net/`):
+Dentro do APK não há página nenhuma: a abertura e a tela de carregamento são nativas (um único WebView, o do app):
 
-1. Na abertura, a tela local (marca do Read on TV) cobre o WebView do app, que carrega por baixo.
-2. Depois de 2,5 s sem o app pronto, entra a animação: ondas de sinal saem das antenas, as antenas balançam e uma linha de varredura desce pela tela. Só usa `transform` e `opacity`.
-3. Quando o canvas do Lightning existe, a tela local sai. Ela fica no mínimo 1 s, para a marca não piscar. Se o canvas não aparecer em 10 s, ela sai mesmo assim e o app mostra os próprios erros.
-4. Sem rede, ou com o servidor fora do ar ou respondendo erro HTTP, a tela local mostra "Não foi possível conectar. Tentando de novo…" e o app tenta de novo a cada 5 s. Quando a conexão volta, ele abre sozinho.
+1. **Splash do sistema** (SplashScreen API, `minSdk 31`, sem a biblioteca `core-splashscreen`): fundo `@color/fundo` e o logo estático (`res/drawable/logo.xml`, de `public/icons/marca.svg`; 288 dp, desenho de ~128 dp dentro do círculo da splash). Só cobre o início do processo.
+2. **Tela de carregamento nativa** (`res/layout/tela_carregando.xml`), por cima do WebView, com o mesmo logo no mesmo tamanho e posição (a troca não pula). Depois de ~2 s entram três pontos quadrados (`#9B87FF`) que pulsam em sequência (escala e opacidade, defasados 150 ms, em loop): é um `AnimatedVectorDrawable` (`res/drawable/pontos.xml`), que roda na RenderThread e não engasga com o WebView ocupando a thread principal. Se o app abrir antes de 2 s, só se vê o logo.
+3. Quando o canvas do Lightning existe, a tela sai com um fade-out único de 200 ms (`animate().alpha(0f).withLayer()`), revelando o app já desenhado. Fica no mínimo 1 s desde a abertura; se o canvas não aparecer em 10 s, sai mesmo assim e o app mostra os próprios erros. As animações param ao sair.
+4. Sem rede, ou com o servidor fora do ar ou respondendo erro HTTP, a mesma tela mostra "Não foi possível conectar. Tentando de novo…" abaixo dos pontos e o app tenta de novo a cada 5 s. Quando a conexão volta, ele abre sozinho.
 
 Outros pontos:
 - O WebView do app só navega no host do servidor (TV-WB: não abre outro site nem o navegador).

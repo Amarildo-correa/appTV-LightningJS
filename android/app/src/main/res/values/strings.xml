@@ -2,4 +2,5 @@
 <resources>
   <string name="app_name">Read on TV</string>
   <string name="erro_webview">Não foi possível abrir o Read on TV.\nConfira a conexão e abra o app de novo.</string>
+  <string name="sem_conexao">Não foi possível conectar. Tentando de novo…</string>
 </resources>

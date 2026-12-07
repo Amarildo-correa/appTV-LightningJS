@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Três quadrados (sem cantos arredondados) na cor do logo. Estado base = o mais fraco da pulsação. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="70dp"
+  android:height="14dp"
+  android:viewportWidth="70"
+  android:viewportHeight="14">
+  <group android:name="p0" android:pivotX="7" android:pivotY="7" android:scaleX="0.5" android:scaleY="0.5">
+    <path android:name="q0" android:pathData="M0,0h14v14h-14z" android:fillColor="#9B87FF" android:fillAlpha="0.3" />
+  </group>
+  <group android:name="p1" android:pivotX="35" android:pivotY="7" android:scaleX="0.5" android:scaleY="0.5">
+    <path android:name="q1" android:pathData="M28,0h14v14h-14z" android:fillColor="#9B87FF" android:fillAlpha="0.3" />
+  </group>
+  <group android:name="p2" android:pivotX="63" android:pivotY="7" android:scaleX="0.5" android:scaleY="0.5">
+    <path android:name="q2" android:pathData="M56,0h14v14h-14z" android:fillColor="#9B87FF" android:fillAlpha="0.3" />
+  </group>
+</vector>

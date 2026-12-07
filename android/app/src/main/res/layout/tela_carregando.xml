@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Tela de carregamento nativa, por cima do WebView. O logo é igual ao da splash (288 dp, centro da
+  tela). Os pontos só aparecem depois de ~2 s (MainActivity); o aviso, só sem conexão.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@color/fundo">
+
+  <ImageView
+    android:layout_width="288dp"
+    android:layout_height="288dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/logo" />
+
+  <ImageView
+    android:id="@+id/pontos"
+    android:layout_width="70dp"
+    android:layout_height="14dp"
+    android:layout_gravity="center"
+    android:importantForAccessibility="no"
+    android:src="@drawable/pontos"
+    android:translationY="96dp"
+    android:visibility="invisible" />
+
+  <TextView
+    android:id="@+id/aviso"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:text="@string/sem_conexao"
+    android:textColor="@color/texto_suave"
+    android:textSize="20sp"
+    android:translationY="140dp"
+    android:visibility="invisible" />
+</FrameLayout>

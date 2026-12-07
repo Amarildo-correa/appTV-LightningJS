@@ -14,18 +14,19 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.graphics.drawable.Animatable
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.webkit.WebViewAssetLoader
 
 /**
  * O Read on TV vem do servidor (`BuildConfig.URL_APP`, o GitHub Pages): mudar a UI não exige
- * nova versão na loja. Dentro do APK só há `assets/carregando.html` (marca + animação leve),
+ * nova versão na loja. Dentro do APK só há a tela de carregamento nativa (logo + três pontos),
  * mostrada por cima enquanto o app do servidor carrega por baixo, e sem rede.
  *
  * No build de debug, uma URL passada pelo intent (`am start -d <url>`) substitui a do servidor.
@@ -33,7 +34,8 @@ import androidx.webkit.WebViewAssetLoader
 class MainActivity : ComponentActivity() {
   private val principal = Handler(Looper.getMainLooper())
   private var app: WebView? = null
-  private var carregando: WebView? = null
+  private var carregando: View? = null
+  private var pontos: ImageView? = null
   private var url = ""
   private var abertoEm = 0L
   private var falhou = false
@@ -50,30 +52,31 @@ class MainActivity : ComponentActivity() {
       override fun handleOnBackPressed() = finish()
     })
 
-    val (appView, carregandoView) = try {
-      WebView(this) to WebView(this)
+    val appView = try {
+      WebView(this)
     } catch (e: RuntimeException) {
       // Sem WebView instalado ou atualizando.
       mostrarErro()
       return
     }
     app = appView
-    carregando = carregandoView
     if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true)
 
     url = urlDoApp()
     configurar(appView)
     appView.webViewClient = ClienteDoApp(Uri.parse(url).host)
-    configurar(carregandoView)
-    carregandoView.webViewClient = ClienteDaTelaLocal(this)
 
-    // O app fica por baixo, visível (para rodar e desenhar); a tela local o cobre até ele ficar pronto.
+    // O app fica por baixo, visível (para rodar e desenhar); a tela de carregamento o cobre até ele ficar pronto.
+    val tela = layoutInflater.inflate(R.layout.tela_carregando, null)
+    carregando = tela
+    pontos = tela.findViewById(R.id.pontos)
     setContentView(FrameLayout(this).apply {
       setBackgroundColor(getColor(R.color.fundo))
       addView(appView)
-      addView(carregandoView)
+      addView(tela)
     })
-    carregandoView.loadUrl(TELA_LOCAL)
+    // Os pontos só entram depois de ~2 s: se o app abrir antes, só se vê o logo.
+    principal.postDelayed({ mostrarPontos() }, ATRASO_PONTOS_MS)
     carregarApp()
     appView.requestFocus()
   }
@@ -81,18 +84,16 @@ class MainActivity : ComponentActivity() {
   override fun onResume() {
     super.onResume()
     app?.onResume()
-    carregando?.onResume()
   }
 
   override fun onPause() {
     app?.onPause()
-    carregando?.onPause()
     super.onPause()
   }
 
   override fun onDestroy() {
     principal.removeCallbacksAndMessages(null)
-    carregando?.destroy()
+    pararAnimacoes()
     app?.destroy()
     carregando = null
     app = null
@@ -136,7 +137,20 @@ class MainActivity : ComponentActivity() {
     }
   }
 
-  /** Tira a tela local, respeitando um tempo mínimo para a marca não piscar. */
+  private fun mostrarPontos() {
+    val p = pontos ?: return
+    p.visibility = View.VISIBLE
+    (p.drawable as? Animatable)?.start()
+  }
+
+  /** Para a pulsação dos pontos e o fade-out, se ainda rodam. */
+  private fun pararAnimacoes() {
+    principal.removeCallbacksAndMessages(null)
+    (pontos?.drawable as? Animatable)?.stop()
+    carregando?.animate()?.cancel()
+  }
+
+  /** Tira a tela de carregamento, respeitando um tempo mínimo para a marca não piscar. */
   private fun revelar() {
     if (revelado) return
     val falta = abertoEm + TEMPO_MINIMO_MS - SystemClock.uptimeMillis()
@@ -145,17 +159,21 @@ class MainActivity : ComponentActivity() {
       return
     }
     revelado = true
-    carregando?.let { tela ->
+    val tela = carregando
+    if (tela == null) return
+    // Fade-out único da tela inteira (camada de hardware), revelando o app já desenhado por baixo.
+    tela.animate().alpha(0f).setDuration(FADE_MS).withLayer().withEndAction {
       (tela.parent as? FrameLayout)?.removeView(tela)
-      tela.destroy()
+      pararAnimacoes()
+      carregando = null
+      pontos = null
     }
-    carregando = null
     app?.requestFocus()
   }
 
   /** Sem rede ou servidor fora: avisa na tela local e tenta de novo daqui a pouco. */
   private fun tentarDeNovo() {
-    carregando?.evaluateJavascript("window.semRede && window.semRede(true)", null)
+    carregando?.findViewById<View>(R.id.aviso)?.visibility = View.VISIBLE
     principal.postDelayed({ carregarApp() }, NOVA_TENTATIVA_MS)
   }
 
@@ -168,7 +186,7 @@ class MainActivity : ComponentActivity() {
   }
 
   private fun mostrarErro() {
-    principal.removeCallbacksAndMessages(null)
+    pararAnimacoes()
     setContentView(TextView(this).apply {
       setText(R.string.erro_webview)
       setTextColor(getColor(R.color.texto))
@@ -204,27 +222,11 @@ class MainActivity : ComponentActivity() {
     }
   }
 
-  /** WebView da tela local: serve `assets/` por https://appassets.androidplatform.net/ e não navega. */
-  private inner class ClienteDaTelaLocal(activity: ComponentActivity) : WebViewClient() {
-    private val assets = WebViewAssetLoader.Builder()
-      .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(activity))
-      .build()
-
-    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? =
-      assets.shouldInterceptRequest(request.url)
-
-    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = true
-
-    override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-      mostrarErro()
-      return true
-    }
-  }
-
   private companion object {
-    const val TELA_LOCAL = "https://appassets.androidplatform.net/carregando.html"
     /** A marca fica ao menos 1 s, mesmo com o servidor rápido: evita um piscar. */
     const val TEMPO_MINIMO_MS = 1000L
+    const val ATRASO_PONTOS_MS = 2000L
+    const val FADE_MS = 200L
     const val NOVA_TENTATIVA_MS = 5000L
     const val INTERVALO_CANVAS_MS = 250L
     /** 10 s: se o canvas não aparecer, mostra o que houver (o app trata os próprios erros). */
