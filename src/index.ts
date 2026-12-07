@@ -1,7 +1,7 @@
 import Blits from '@lightningjs/blits'
 import { theme } from '@lightningjs/blits/plugins'
 
-import App from './App.js'
+import App from './App.ts'
 import { configuracao } from './app/configuracao.ts'
 import tokens from './theme/tokens.ts'
 

@@ -6,6 +6,13 @@ import Linha from '../components/conteudo/Linha.ts'
 import Esqueleto from '../components/conteudo/Esqueleto.ts'
 import Destino from '../components/conteudo/Destino.ts'
 import Recado from '../components/feedback/Recado.ts'
+import type {
+  CartaoVisao,
+  EstadoFoco,
+  Linha as LinhaDados,
+  Materia,
+  Tecla,
+} from '../domain/tipos.ts'
 import { ABAS, ABA_INICIAL, ABA_TODAS, NAV, NAV_INICIO } from '../domain/catalogo.ts'
 import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.ts'
 import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
@@ -30,14 +37,13 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
 /**
  * Matérias de cada aba, calculadas uma vez ao carregar. Ficam fora do estado reativo:
  * só as linhas da aba atual passam pelo Proxy.
- * @type {Record<string, import('../domain/tipos.ts').Materia[]>}
  */
-let porAba = {}
+let porAba: Record<string, Materia[]> = {}
 
 const inicial = estadoInicial(ABA_INICIAL, NAV_INICIO)
 
 /** Timer do recado na tela (um recado novo reinicia o tempo). */
-let timerRecado = 0
+let timerRecado: ReturnType<typeof setTimeout> | 0 = 0
 
 /**
  * Tecla segurada: true entre o processamento de uma repetição e o próximo quadro. As
@@ -153,8 +159,7 @@ export default Blits.Component('Inicio', {
        * no próprio objeto, lido quando a linha ativa muda.
        */
       indiceAtivo: 0,
-      /** @type {import('../domain/tipos.ts').Linha[]} */
-      linhas: [],
+      linhas: [] as LinhaDados[],
       /** tecla segurada (repetição automática): trilhos pulam na hora, sem piscadas */
       segurando: false,
       alphaLinhas: 1,
@@ -210,26 +215,22 @@ export default Blits.Component('Inicio', {
           this.estado = 'pronto'
           this.anunciarFoco()
         })
-        .catch((e) => {
-          this.motivo = e && e.message ? e.message : String(e)
+        .catch((e: unknown) => {
+          this.motivo = e instanceof Error ? e.message : String(e)
           this.estado = 'erro'
           this.falar(this.textoErro)
         })
     },
   },
   methods: {
-    /**
-     * @param {number} aba
-     * @returns {import('../domain/tipos.ts').Linha[]}
-     */
-    linhasDaAba(aba) {
+    linhasDaAba(aba: number): LinhaDados[] {
       const id = ABAS[aba].id
       // Texto dos cartões calculado aqui, uma vez por aba (o tempo relativo é atualizado a
       // cada troca de aba), e não a cada cartão montado.
       const comEditoria = id === ABA_TODAS
       const agora = Date.now()
       const materias = porAba[id] || []
-      const cartoes = []
+      const cartoes: CartaoVisao[] = []
       for (let i = 0; i < materias.length; i++) {
         cartoes.push(paraCartao(materias[i], comEditoria, agora))
       }
@@ -238,10 +239,8 @@ export default Blits.Component('Inicio', {
 
     /**
      * Aplica uma tecla: pede o próximo estado à máquina de foco e copia o resultado.
-     * @param {import('../domain/tipos.ts').Tecla} tecla
-     * @param {KeyboardEvent} [e]
      */
-    tecla(tecla, e) {
+    tecla(tecla: Tecla, e?: KeyboardEvent) {
       const segurando = !!(e && e.repeat === true)
       if (segurando !== this.segurando) this.segurando = segurando
       const soltar = () => {
@@ -256,13 +255,13 @@ export default Blits.Component('Inicio', {
       }
 
       const linhas = this.linhas
-      const indices = []
-      const tamanhos = []
+      const indices: number[] = []
+      const tamanhos: number[] = []
       for (let i = 0; i < linhas.length; i++) {
         indices.push(linhas[i].indice)
         tamanhos.push(linhas[i].itens.length)
       }
-      const atual = {
+      const atual: EstadoFoco = {
         zona: this.zona,
         zonaAnterior: this.zonaAnterior,
         navIndice: this.navIndice,
@@ -304,8 +303,7 @@ export default Blits.Component('Inicio', {
       return soltar
     },
 
-    /** @param {number} aba */
-    trocarAba(aba) {
+    trocarAba(aba: number) {
       this.abaSel = aba
       this.linhaAtiva = 0
       this.indiceAtivo = 0
@@ -321,21 +319,21 @@ export default Blits.Component('Inicio', {
      * Piscada (opacidade 0 → 1 em 280 ms). Não roda com a tecla segurada nem com
      * movimento reduzido. O alpha vai a 0 na hora (duração 0 = atribuição direta) e a
      * transição para 1 começa no próximo ciclo.
-     * @param {'alphaLinhas'|'alphaPalco'} alpha
-     * @param {'durPiscaLinhas'|'durPiscaPalco'} dur
      */
-    piscar(alpha, dur) {
+    piscar(alpha: 'alphaLinhas' | 'alphaPalco', dur: 'durPiscaLinhas' | 'durPiscaPalco') {
       if (this.segurando || reduzido) return
-      this[dur] = 0
-      this[alpha] = 0
+      // O Blits não tipa o acesso a campos do estado por chave dinâmica: o cast só
+      // libera a escrita, o objeto continua sendo o mesmo (reativo).
+      const campos = this as unknown as Record<typeof alpha | typeof dur, number>
+      campos[dur] = 0
+      campos[alpha] = 0
       this.$setTimeout(() => {
-        this[dur] = duracao.coluna
-        this[alpha] = 1
+        campos[dur] = duracao.coluna
+        campos[alpha] = 1
       }, 16)
     },
 
-    /** @param {string} texto */
-    avisar(texto) {
+    avisar(texto: string) {
       this.recado = texto
       this.recadoVisivel = true
       this.falar(texto)
@@ -357,8 +355,7 @@ export default Blits.Component('Inicio', {
       }
     },
 
-    /** @param {string} texto */
-    falar(texto) {
+    falar(texto: string) {
       if (narrador) this.$announcer.polite(texto)
     },
   },

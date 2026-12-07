@@ -1,6 +1,6 @@
 import Blits from '@lightningjs/blits'
 
-import Inicio from './pages/Inicio.js'
+import Inicio from './pages/Inicio.ts'
 
 /**
  * Aplicação: só a tela inicial, sem router (os outros destinos da coluna são telas
