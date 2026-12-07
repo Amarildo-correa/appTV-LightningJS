@@ -1,0 +1,163 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+
+import { ABAS, ABA_INICIAL, NAV, NAV_INICIO } from '../src/domain/catalogo.js'
+import {
+  juntarFeeds,
+  montarLinhas,
+  materiasPorAba,
+  rotuloEditoria,
+} from '../src/domain/materias.js'
+import { tempoRelativo } from '../src/domain/tempo.js'
+import { estadoInicial, proximoFoco, AVISO_LEITURA, avisoDestino } from '../src/domain/navegacao.js'
+
+const m = (link, data, editoria = 'geral', titulo = 't' + link) => ({
+  titulo,
+  link,
+  imagem: '',
+  data,
+  editoria,
+})
+
+test('abas: Política e Economia antes de Últimas, que é a inicial', () => {
+  assert.deepEqual(
+    ABAS.slice(0, 4).map((a) => a.rotulo),
+    ['Política', 'Economia', 'Últimas', 'Saúde']
+  )
+  assert.equal(ABA_INICIAL, 2)
+  assert.equal(ABAS.length, 12)
+})
+
+test('juntarFeeds: descarta sem título, deduplica pela prioridade e ordena por data', () => {
+  const feeds = [
+    [m('a', 10, 'politica'), m('b', 30, 'politica', '')],
+    [m('a', 10, 'geral'), m('c', 20, 'geral'), m('d', NaN, 'geral')],
+  ]
+  const r = juntarFeeds(feeds)
+  assert.deepEqual(
+    r.map((x) => x.link),
+    ['c', 'a', 'd']
+  )
+  assert.equal(r[1].editoria, 'politica')
+})
+
+test('montarLinhas: blocos de 10; sobra < 3 entra na anterior', () => {
+  const itens = Array.from({ length: 22 }, (_, i) => m('x' + i, i))
+  const linhas = montarLinhas(itens, 'todas')
+  assert.deepEqual(
+    linhas.map((l) => l.itens.length),
+    [10, 12]
+  )
+  assert.equal(linhas[1].id, 'todas-1')
+  assert.deepEqual(
+    montarLinhas(itens.slice(0, 13), 'p').map((l) => l.itens.length),
+    [10, 3]
+  )
+  assert.deepEqual(montarLinhas([], 'p'), [])
+})
+
+test('materiasPorAba: Últimas tem tudo; ultimasnoticias só em Últimas', () => {
+  const todas = [m('a', 3, 'saude'), m('b', 2, 'ultimasnoticias'), m('c', 1, 'geral')]
+  const p = materiasPorAba(todas)
+  assert.equal(p.todas.length, 3)
+  assert.deepEqual(
+    p.saude.map((x) => x.link),
+    ['a']
+  )
+  assert.equal(p.ultimasnoticias, undefined)
+  assert.equal(rotuloEditoria('direitos-humanos'), 'DIREITOS HUMANOS')
+  assert.equal(rotuloEditoria('ultimasnoticias'), '')
+})
+
+test('tempoRelativo', () => {
+  const agora = Date.UTC(2026, 11, 7, 12, 0)
+  const min = 60000
+  assert.equal(tempoRelativo(agora - 20000, agora), 'agora')
+  assert.equal(tempoRelativo(agora - 12 * min, agora), 'há 12 min')
+  assert.equal(tempoRelativo(agora - 3 * 60 * min, agora), 'há 3 h')
+  assert.equal(tempoRelativo(agora - 30 * 60 * min, agora), 'ontem')
+  assert.match(tempoRelativo(agora - 72 * 60 * min, agora), /^\d\d\/\d\d$/)
+  assert.equal(tempoRelativo(agora + 5 * min, agora), '')
+  assert.equal(tempoRelativo(NaN, agora), '')
+})
+
+const ctx = { tamanhos: [10, 12, 4], numAbas: ABAS.length, nav: NAV, navInicio: NAV_INICIO }
+const ir = (e, ...teclas) => {
+  let r = { estado: e, efeito: null }
+  for (const t of teclas) r = proximoFoco(r.estado, t, ctx)
+  return r
+}
+
+test('foco: estado inicial nos cartões, linha 0, aba Últimas, item Início', () => {
+  const e = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  assert.equal(e.zona, 'cartoes')
+  assert.equal(e.abaSel, 2)
+  assert.equal(e.navIndice, 1)
+})
+
+test('foco: cartões andam, param no último e lembram o índice por linha', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  let { estado } = ir(e0, 'right', 'right', 'down', 'right')
+  assert.deepEqual(estado.indices, [2, 1])
+  estado = ir(estado, 'up').estado
+  assert.equal(estado.linhaAtiva, 0)
+  assert.equal(estado.indices[0], 2)
+  estado = ir(e0, ...Array(20).fill('right')).estado
+  assert.equal(estado.indices[0], 9)
+  estado = ir(e0, 'down', 'down', 'down', 'down').estado
+  assert.equal(estado.linhaAtiva, 2)
+})
+
+test('foco: ← no 1º cartão abre a coluna; → no Início volta à zona anterior', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  let { estado } = ir(e0, 'left')
+  assert.equal(estado.zona, 'nav')
+  assert.equal(estado.zonaAnterior, 'cartoes')
+  estado = ir(estado, 'right').estado
+  assert.equal(estado.zona, 'cartoes')
+})
+
+test('foco: na coluna, outro destino avisa e o foco fica na coluna', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const r = ir(e0, 'left', 'up', 'enter')
+  assert.equal(r.estado.zona, 'nav')
+  assert.equal(r.estado.navIndice, 0)
+  assert.deepEqual(r.efeito, { tipo: 'avisar', texto: avisoDestino('Busca') })
+  assert.equal(ir(e0, 'left', 'up', 'up').estado.navIndice, 0)
+  assert.equal(ir(e0, 'left', ...Array(9).fill('down')).estado.navIndice, NAV.length - 1)
+})
+
+test('foco: ↑ na linha 0 vai às abas; passar o foco troca a aba e zera as linhas', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  let r = ir(e0, 'down', 'right', 'up', 'up')
+  assert.equal(r.estado.zona, 'abas')
+  assert.equal(r.estado.abaIndice, ABA_INICIAL)
+  r = ir(r.estado, 'right')
+  assert.deepEqual(r.efeito, { tipo: 'aba', indice: ABA_INICIAL + 1 })
+  assert.equal(r.estado.abaSel, ABA_INICIAL + 1)
+  assert.equal(r.estado.linhaAtiva, 0)
+  assert.deepEqual(r.estado.indices, [])
+  r = ir(r.estado, 'down')
+  assert.equal(r.estado.zona, 'cartoes')
+})
+
+test('foco: ← na 1ª aba abre a coluna; Voltar nas abas abre a coluna', () => {
+  const e0 = { ...estadoInicial(0, NAV_INICIO), zona: 'abas' }
+  assert.equal(ir(e0, 'left').estado.zona, 'nav')
+  assert.equal(ir(e0, 'back').estado.zona, 'nav')
+  assert.equal(ir(e0, 'back', 'right').estado.zona, 'abas')
+})
+
+test('foco: Voltar nos cartões sobe para as abas e para a linha 0; OK avisa', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const r = ir(e0, 'down', 'down', 'back')
+  assert.equal(r.estado.zona, 'abas')
+  assert.equal(r.estado.linhaAtiva, 0)
+  assert.deepEqual(ir(e0, 'enter').efeito, { tipo: 'avisar', texto: AVISO_LEITURA })
+})
+
+test('foco: ↓ nas abas sem linhas não sai das abas', () => {
+  const e0 = { ...estadoInicial(ABA_INICIAL, NAV_INICIO), zona: 'abas' }
+  const r = proximoFoco(e0, 'down', { ...ctx, tamanhos: [] })
+  assert.equal(r.estado.zona, 'abas')
+})
