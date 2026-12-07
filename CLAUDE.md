@@ -5,7 +5,7 @@ Prioridade: desempenho em TV fraca. Navegador mínimo: **Chromium 52** (build le
 
 - TypeScript (6.0, `strict`): tudo em `.ts`; imports entre arquivos levam a extensão `.ts`; sem `enum`/`namespace` (`erasableSyntaxOnly`). Tipos de dados em `src/domain/tipos.ts`; plugins do Blits em `blits.d.ts`. Os templates (texto) não são checados pelo TS. Sem `any`: use `unknown` com validação.
 - Estrutura: `src/domain` (funções puras, testadas), `src/services` (RSS), `src/components` (apresentação, por props), `src/pages/Inicio.ts` (foco e teclas), `src/theme/tokens.ts`.
-- Comandos: `npm run dev | build | preview | typecheck | lint`, `npm test` (`node --test test/`, roda `.ts` direto: exige Node ≥ 24.12, ver `engines`).
+- Comandos: `npm run dev | build | preview | typecheck | lint`, `npm test` (`node --test "test/**/*.test.ts"`, roda `.ts` direto: exige Node ≥ 24.12, ver `engines`).
 - App Android TV em `android/` (Kotlin, uma Activity com WebView): carrega o app do GitHub Pages (workflow `.github/workflows/pages.yml`, a cada push na `main`); no APK só a tela de carregamento `assets/carregando.html`. `npm run android:build | android:abrir | android:medir`; detalhes em `android/tools/README.md`.
 - Parâmetros de URL: `?fps=1`, `?narrador=1`, `?teste=1` (expõe `window.__inicio`, o estado da página, para testes no navegador), `?inspetor=1` (dev), `?qualidade=<n>` (força o `renderQuality`; regra em `src/domain/escala.ts`).
 - Antes de usar API do Blits/Lightning, leia `docs/README.md` (Context7 `/lightning-js/blits`); nunca exemplos de Lightning 2.
