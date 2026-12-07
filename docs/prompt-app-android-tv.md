@@ -4,7 +4,7 @@ Cole o texto abaixo numa nova sessão do Claude Code, na raiz do repositório.
 
 ---
 
-Transforme `tools/emulador-webview/` (hoje um WebView em Java, compilado sem Gradle, só para testes) em um app Android TV / Google TV de verdade, em **Kotlin**, com uma **Activity** e um **WebView direto** (sem Compose e sem Leanback), que roda o Read on TV. O app fica em `android/` (raiz do repositório); `abrir.sh`, `medir.mjs` e o README de teste vão para `tools/emulador/`, e `tools/emulador-webview/` é removido.
+Transforme `tools/emulador-webview/` (hoje um WebView em Java, compilado sem Gradle, só para testes) em um app Android TV / Google TV de verdade, em **Kotlin**, com uma **Activity** e um **WebView direto** (sem Compose e sem Leanback), que roda o Read on TV. O app fica em `android/` (raiz do repositório), com `abrir.sh`, `medir.mjs` e o README de teste em `android/tools/`; `tools/emulador-webview/` é removido. Exponha os comandos no `package.json` como `npm run android:build` (gera o `dist/` e o APK), `android:abrir` e `android:medir`.
 
 - O app web é o `dist/` deste repositório. Empacote-o nos assets do APK e sirva pelo `WebViewAssetLoader` (`androidx.webkit`), para abrir offline. O RSS continua vindo da rede.
 - Projeto Gradle (Kotlin DSL, catálogo de versões), com as versões de SDK do meu `CLAUDE.md` global. Confira na documentação atual o que o Play exige de um app de TV (leia o *TV app quality*) e a política sobre apps que só mostram um site.
