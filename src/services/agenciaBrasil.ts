@@ -21,7 +21,7 @@ export function lerXml(xml: string, feed: string): Materia[] {
     const it = itens[i]
     materias.push({
       titulo: limparTitulo(texto(it, 'title')),
-      link: texto(it, 'link'),
+      id: idDoGuid(texto(it, 'guid')),
       imagem: texto(it, 'imagem-destaque'),
       data: Date.parse(texto(it, 'pubDate')),
       editoria: feed,
@@ -34,6 +34,12 @@ export function lerXml(xml: string, feed: string): Materia[] {
 function texto(el: Element, tag: string): string {
   const filho = el.getElementsByTagName(tag)[0]
   return filho && filho.textContent ? filho.textContent.trim() : ''
+}
+
+/** "1711481 at https://agenciabrasil.ebc.com.br" → "1711481"; '' se não houver número. */
+export function idDoGuid(guid: string): string {
+  const n = /^\d+/.exec(guid)
+  return n ? n[0] : ''
 }
 
 /**

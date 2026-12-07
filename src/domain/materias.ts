@@ -7,8 +7,8 @@ import { tempoRelativo } from './tempo.ts'
 import type { CartaoVisao, Linha, Materia } from './tipos.ts'
 
 /**
- * Junta os feeds (já em ordem de prioridade): descarta itens sem título, remove
- * duplicados por link (fica a 1ª ocorrência, logo a editoria de maior prioridade) e
+ * Junta os feeds (já em ordem de prioridade): descarta itens sem título ou sem id,
+ * remove duplicados pelo id (fica a 1ª ocorrência, logo a editoria de maior prioridade) e
  * ordena do mais recente para o mais antigo. Itens sem imagem ficam.
  *
  */
@@ -19,8 +19,8 @@ export function juntarFeeds(feeds: Materia[][]): Materia[] {
     const itens = feeds[f]
     for (let i = 0; i < itens.length; i++) {
       const m = itens[i]
-      if (!m.titulo || vistos[m.link] === true) continue
-      vistos[m.link] = true
+      if (!m.titulo || !m.id || vistos[m.id] === true) continue
+      vistos[m.id] = true
       todas.push(m)
     }
   }
@@ -33,7 +33,7 @@ export function juntarFeeds(feeds: Materia[][]): Materia[] {
  * Linhas de tamanho fixo (POR_LINHA); uma sobra final com menos de 3 entra na anterior.
  * `prefixo` é o prefixo do id das linhas (a aba).
  */
-export function montarLinhas<T extends { link: string }>(itens: T[], prefixo: string): Linha<T>[] {
+export function montarLinhas<T extends { id: string }>(itens: T[], prefixo: string): Linha<T>[] {
   const grupos: T[][] = []
   for (let i = 0; i < itens.length; i += POR_LINHA) {
     const grupo = itens.slice(i, i + POR_LINHA)
@@ -77,7 +77,7 @@ export function paraCartao(m: Materia, comEditoria: boolean, agora?: number): Ca
   const editoria = comEditoria ? rotuloEditoria(m.editoria) : ''
   const tempo = tempoRelativo(m.data, agora)
   return {
-    link: m.link,
+    id: m.id,
     titulo: m.titulo,
     tituloFoco: '[u]' + m.titulo + '[/u]',
     editoria,

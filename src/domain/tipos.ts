@@ -6,8 +6,8 @@
 /** Matéria já lida do RSS (docs/spec.md §4). */
 export interface Materia {
   titulo: string
-  /** Identidade da matéria (chave dos for-loops). */
-  link: string
+  /** Número do `guid` (id da matéria no site; abre em /node/{id}): identidade e chave dos for-loops. */
+  id: string
   /** URL da foto, ou '' se não houver. */
   imagem: string
   /** Publicação em ms (epoch); NaN se inválida. */
@@ -19,7 +19,7 @@ export interface Materia {
 /** Texto pronto para desenhar um cartão, calculado uma vez por aba. */
 export interface CartaoVisao {
   /** Chave do for-loop. */
-  link: string
+  id: string
   titulo: string
   /** Título com a marcação de sublinhado do foco (Rich Text). */
   tituloFoco: string

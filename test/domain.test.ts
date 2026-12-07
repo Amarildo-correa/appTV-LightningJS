@@ -13,9 +13,9 @@ import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from '../src/domain/tipo
 import { tempoRelativo } from '../src/domain/tempo.ts'
 import { estadoInicial, proximoFoco, AVISO_LEITURA, avisoDestino } from '../src/domain/navegacao.ts'
 
-const m = (link: string, data: number, editoria = 'geral', titulo = 't' + link) => ({
+const m = (id: string, data: number, editoria = 'geral', titulo = 't' + id) => ({
   titulo,
-  link,
+  id,
   imagem: '',
   data,
   editoria,
@@ -30,14 +30,14 @@ test('abas: Política e Economia antes de Últimas, que é a inicial', () => {
   assert.equal(ABAS.length, 12)
 })
 
-test('juntarFeeds: descarta sem título, deduplica pela prioridade e ordena por data', () => {
+test('juntarFeeds: descarta sem título ou sem id, deduplica pela prioridade e ordena por data', () => {
   const feeds = [
     [m('a', 10, 'politica'), m('b', 30, 'politica', '')],
-    [m('a', 10, 'geral'), m('c', 20, 'geral'), m('d', NaN, 'geral')],
+    [m('a', 10, 'geral'), m('c', 20, 'geral'), m('d', NaN, 'geral'), m('', 5, 'geral')],
   ]
   const r = juntarFeeds(feeds)
   assert.deepEqual(
-    r.map((x) => x.link),
+    r.map((x) => x.id),
     ['c', 'a', 'd']
   )
   assert.equal(r[1].editoria, 'politica')
@@ -63,7 +63,7 @@ test('materiasPorAba: Últimas tem tudo; ultimasnoticias só em Últimas', () =>
   const p = materiasPorAba(todas)
   assert.equal(p.todas.length, 3)
   assert.deepEqual(
-    p.saude.map((x) => x.link),
+    p.saude.map((x) => x.id),
     ['a']
   )
   assert.equal(p.ultimasnoticias, undefined)
@@ -173,7 +173,7 @@ test('paraCartao: apoio com editoria só na aba Últimas; título de foco sublin
   const agora = Date.UTC(2026, 11, 7, 12, 0)
   const m = {
     titulo: 'Título',
-    link: 'l1',
+    id: '1711481',
     imagem: 'x.webp',
     data: agora - 3 * 3600000,
     editoria: 'esportes',

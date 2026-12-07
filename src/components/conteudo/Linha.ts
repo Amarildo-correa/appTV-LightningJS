@@ -33,7 +33,7 @@ export default Blits.Component('Linha', {
       <Element
         :for="(item, index) in $itens"
         :range="{from: $inicio, to: $fim}"
-        key="$item.link"
+        key="$item.id"
         :x="$index * 800"
       >
         <Text
