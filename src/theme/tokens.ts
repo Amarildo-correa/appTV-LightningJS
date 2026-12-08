@@ -123,7 +123,11 @@ export const duracao = {
   continuo: 2000, // segurando há mais que isto: deslize em velocidade constante (linear)
 } as const
 
-/** Escala do item em foco com o OK apertado (só `scale`, a partir do centro). */
-export const escala = { press: 0.96 } as const
+/**
+ * Escalas (só `scale`, a partir do centro). Cartão: `press` com o OK apertado. Botões (item da
+ * coluna, aba, ação do menu, Voltar): `foco` em foco e `pressBotao` com o OK apertado, abaixo
+ * de 1 para o aperto aparecer como encolher (de 1,08 a 0,88).
+ */
+export const escala = { press: 0.96, foco: 1.08, pressBotao: 0.88 } as const
 
 export default { cor, fonte, tipo, geo, duracao, escala }

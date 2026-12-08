@@ -98,7 +98,7 @@ export default Blits.Component('ItemNavegacao', {
       return this.ativo || this.focado
     },
     transicao() {
-      return transicaoPress(this.pressionado)
+      return transicaoPress(this.pressionado, this.focado)
     },
     corItem() {
       return corDoEstado(this.focado, this.ativo || this.aberta)

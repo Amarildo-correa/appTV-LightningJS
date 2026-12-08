@@ -51,7 +51,7 @@ export default Blits.Component('Aba', {
   },
   computed: {
     transicao() {
-      return transicaoPress(this.pressionado)
+      return transicaoPress(this.pressionado, this.focada)
     },
     corAba() {
       return corDoEstado(this.focada, this.selecionada || this.zona)
