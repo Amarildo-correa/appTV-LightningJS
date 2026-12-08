@@ -121,6 +121,22 @@ export const moldura = {
   direitaX: geo.cartao - geo.bordaFoco,
 } as const
 
+/**
+ * Tela de destino da coluna (components/conteudo/TelaDestino.ts), no palco: o título na
+ * posição das abas (o texto alinha com o da 1ª aba) e os botões a partir da linha dos
+ * cartões, em coluna, com o passo da coluna de navegação. O ícone do botão fica em x = 17
+ * dentro do item: `botaoX` alinha o ícone com o título.
+ */
+export const tela = {
+  tituloX: 28,
+  tituloY: geo.margemY,
+  /** Título da tela, maior que as abas (30): termina antes da linha dos botões (150). */
+  titulo: { tamanho: 56, altura: 68 },
+  botaoX: 11,
+  botaoY: geo.focoY,
+  passo: 84,
+} as const
+
 export const duracao = {
   coluna: 280, // abrir/fechar a coluna e a piscada de troca de conteúdo (--duracao)
   pisca: 150, // sublinhado do título apagado ao trocar de cartão
@@ -152,4 +168,4 @@ export const duracao = {
  */
 export const escala = { press: 0.96, pressBotao: 0.94 } as const
 
-export default { cor, fonte, tipo, geo, moldura, duracao, escala }
+export default { cor, fonte, tipo, geo, moldura, tela, duracao, escala }

@@ -3,13 +3,17 @@
  * e devolve o próximo estado e um efeito opcional. A página aplica o resultado; nenhum
  * componente decide o foco por conta própria.
  *
- * Há sempre um item com foco, em uma de quatro zonas: `nav`, `abas`, `cartoes` ou
- * `contexto` (menu de contexto do cartão, aberto pelo OK segurado).
+ * Há sempre um item com foco, em uma de cinco zonas: `nav`, `abas`, `cartoes`, `contexto`
+ * (menu de contexto do cartão, aberto pelo OK segurado) ou `destino` (botões da tela de um
+ * destino da coluna, declarada em catalogo.ts).
+ *
+ * Modelo do YouTube TV: a coluna é fixa e focar um item já troca o conteúdo do palco; →, OK
+ * ou ☰ entram no conteúdo do destino com o foco que ele lembra (no Início: linha, cartão e
+ * zona; nas telas: `focoTela`); ← no 1º item e Voltar devolvem à coluna. Voltar ao conteúdo
+ * só restaura o estado guardado, sem recalcular o foco nem mover o conteúdo.
  */
 
-import type { ContextoFoco, Efeito, EstadoFoco, Tecla, Zona } from './tipos.ts'
-
-export const avisoDestino = (rotulo: string): string => `${rotulo}: tela fora desta prévia`
+import type { ContextoFoco, Efeito, EstadoFoco, Tecla, ZonaInicio } from './tipos.ts'
 
 export const avisoAcao = (rotulo: string): string => `${rotulo}: ação fora desta prévia`
 
@@ -17,6 +21,7 @@ export const estadoInicial = (abaInicial: number, navInicio: number): EstadoFoco
   zona: 'cartoes',
   zonaAnterior: 'cartoes',
   navIndice: navInicio,
+  focoTela: [],
   abaIndice: abaInicial,
   abaSel: abaInicial,
   linhaAtiva: 0,
@@ -24,10 +29,29 @@ export const estadoInicial = (abaInicial: number, navInicio: number): EstadoFoco
   acaoIndice: 0,
 })
 
-/** Abre a coluna lembrando de onde veio (do menu de contexto, volta aos cartões). */
+/**
+ * Abre a coluna. Saindo do Início, lembra a zona (do menu de contexto, os cartões); saindo de
+ * uma tela de destino, a memória do Início fica como estava.
+ */
 const entrarNav = (e: EstadoFoco): EstadoFoco => {
-  const anterior: Zona = e.zona === 'contexto' ? 'cartoes' : e.zona
-  return { ...e, zonaAnterior: anterior, zona: 'nav' }
+  let zonaAnterior: ZonaInicio = e.zonaAnterior
+  if (e.zona === 'abas') zonaAnterior = 'abas'
+  else if (e.zona === 'cartoes' || e.zona === 'contexto') zonaAnterior = 'cartoes'
+  return { ...e, zonaAnterior, zona: 'nav' }
+}
+
+/**
+ * Fecha a coluna e entra no conteúdo do destino em foco, restaurando o foco dele.
+ * `ok`: no Início, o OK vai sempre aos cartões (o último em foco); → e ☰ voltam à zona
+ * anterior (abas ou cartões). Destino sem o que focar: o foco fica na coluna.
+ */
+function entrarConteudo(e: EstadoFoco, ctx: ContextoFoco, ok: boolean): EstadoFoco {
+  if (e.navIndice === ctx.navInicio) {
+    if (ok && ctx.tamanhos.length > 0) return { ...e, zona: 'cartoes' }
+    return { ...e, zona: e.zonaAnterior }
+  }
+  const tela = ctx.telas[e.navIndice]
+  return tela && tela.botoes.length > 0 ? { ...e, zona: 'destino' } : e
 }
 
 export function proximoFoco(
@@ -98,21 +122,28 @@ export function proximoFoco(
       s = { ...s, abaSel: s.abaIndice, linhaAtiva: 0, indices: [] }
       efeito = { tipo: 'aba', indice: s.abaSel }
     }
+  } else if (e.zona === 'destino') {
+    // Botões da tela em coluna: ↑/↓ escolhem, OK aciona, ← e Voltar devolvem à coluna.
+    const tela = ctx.telas[e.navIndice]
+    const total = tela ? tela.botoes.length : 0
+    const foco = Math.min(e.focoTela[e.navIndice] || 0, Math.max(total - 1, 0))
+    if (tecla === 'down') {
+      s = comFocoTela(e, Math.min(foco + 1, total - 1))
+    } else if (tecla === 'up') {
+      s = comFocoTela(e, foco - 1)
+    } else if (tecla === 'left' || tecla === 'back') {
+      s = entrarNav(e)
+    } else if (tecla === 'enter' && tela && tela.botoes[foco]) {
+      efeito = { tipo: 'avisar', texto: tela.botoes[foco].aviso }
+    }
   } else if (e.zona === 'nav') {
     if (tecla === 'down') {
       s = { ...e, navIndice: Math.min(e.navIndice + 1, ctx.nav.length - 1) }
     } else if (tecla === 'up') {
       s = { ...e, navIndice: Math.max(e.navIndice - 1, 0) }
-    } else if (tecla === 'enter' && e.navIndice === ctx.navInicio) {
-      // OK no Início: a coluna fecha e o foco vai ao 1º cartão (sem linhas, volta de onde veio).
-      s = numLinhas > 0 ? primeiroCartao(e) : { ...e, zona: e.zonaAnterior }
-    } else if (tecla === 'right' || tecla === 'enter') {
-      // Só o Início tem o que focar no palco; nos outros destinos o foco fica na coluna.
-      if (e.navIndice === ctx.navInicio) s = { ...e, zona: e.zonaAnterior }
-      else efeito = { tipo: 'avisar', texto: avisoDestino(ctx.nav[e.navIndice].rotulo) }
-    } else if (tecla === 'menu') {
-      // ☰ com a coluna aberta fecha a coluna (no Início); em outro destino, fica nela.
-      if (e.navIndice === ctx.navInicio) s = { ...e, zona: e.zonaAnterior }
+    } else if (tecla === 'enter' || tecla === 'right' || tecla === 'menu') {
+      // OK, → e ☰ fecham a coluna e devolvem o foco ao conteúdo do destino em foco.
+      s = entrarConteudo(e, ctx, tecla === 'enter')
     }
   }
 
@@ -128,4 +159,11 @@ function comIndice(e: EstadoFoco, linha: number, indice: number): EstadoFoco {
   const indices = e.indices.slice()
   indices[linha] = Math.max(0, indice)
   return { ...e, indices }
+}
+
+/** Botão em foco na tela do destino atual (a memória de foco daquele destino). */
+function comFocoTela(e: EstadoFoco, foco: number): EstadoFoco {
+  const focoTela = e.focoTela.slice()
+  focoTela[e.navIndice] = Math.max(0, foco)
+  return { ...e, focoTela }
 }

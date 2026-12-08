@@ -6,7 +6,7 @@ import Abas from '../components/abas/Abas.ts'
 import Linha from '../components/conteudo/Linha.ts'
 import Esqueleto from '../components/conteudo/Esqueleto.ts'
 import SublinhadoTitulo from '../components/conteudo/SublinhadoTitulo.ts'
-import Destino from '../components/conteudo/Destino.ts'
+import TelaDestino from '../components/conteudo/TelaDestino.ts'
 import Recado from '../components/feedback/Recado.ts'
 import type {
   CartaoVisao,
@@ -15,7 +15,16 @@ import type {
   Materia,
   Tecla,
 } from '../domain/tipos.ts'
-import { ABAS, ABA_INICIAL, ABA_TODAS, ACOES_CARTAO, NAV, NAV_INICIO } from '../domain/catalogo.ts'
+import {
+  ABAS,
+  ABA_INICIAL,
+  ABA_TODAS,
+  ACOES_CARTAO,
+  NAV,
+  NAV_INICIO,
+  TELAS,
+  TELAS_POR_NAV,
+} from '../domain/catalogo.ts'
 import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.ts'
 import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
 import { carregarMaterias } from '../services/agenciaBrasil.ts'
@@ -35,6 +44,12 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
 let porAba: Record<string, Materia[]> = {}
 
 const inicial = estadoInicial(ABA_INICIAL, NAV_INICIO)
+
+/**
+ * Botão em foco na tela de cada destino (índice em NAV): a memória de foco das telas. Fora do
+ * estado reativo, como o índice de cada linha; o botão da tela à vista fica em `focoAtivo`.
+ */
+let focoTela: number[] = inicial.focoTela
 
 /** Timer do recado na tela (um recado novo reinicia o tempo). */
 let timerRecado: ReturnType<typeof setTimeout> | 0 = 0
@@ -67,7 +82,7 @@ export default Blits.Component('Inicio', {
     Linha,
     Esqueleto,
     SublinhadoTitulo,
-    Destino,
+    TelaDestino,
     Recado,
   },
   template: `
@@ -173,7 +188,16 @@ export default Blits.Component('Inicio', {
             y="150"
             color="$$theme.get('cor.suave')"
           />
-          <Destino :show="!$noInicio" :rotulo="$rotuloDestino" />
+          <TelaDestino
+            :for="tela in $telas"
+            key="$tela.id"
+            :show="$tela.nav === $navIndice"
+            titulo="$tela.titulo"
+            botoes="$tela.botoes"
+            :foco="$tela.nav === $navIndice ? $focoAtivo : 0"
+            :ativa="$zona === 'destino' && $tela.nav === $navIndice"
+            :pressionado="$okApertado && $zona === 'destino'"
+          />
         </Element>
       </Element>
       <Element
@@ -220,6 +244,10 @@ export default Blits.Component('Inicio', {
        */
       indiceAtivo: 0,
       linhas: [] as LinhaDados[],
+      /** telas dos destinos da coluna (catálogo fixo), montadas uma vez */
+      telas: TELAS,
+      /** botão em foco na tela do destino à vista (o for-loop não reage a `focoTela`) */
+      focoAtivo: 0,
       /** tecla segurada (repetição automática): um passo por animação, sem piscadas */
       segurando: false,
       /** segurando há mais de 2 s: deslize em velocidade constante (curva linear) */
@@ -290,9 +318,6 @@ export default Blits.Component('Inicio', {
     },
     linhaDe() {
       return Math.max(0, this.linhaAtiva - 1)
-    },
-    rotuloDestino() {
-      return NAV[this.navIndice].rotulo
     },
     textoErro() {
       return 'Não foi possível carregar a Agência Brasil (' + this.motivo + ').'
@@ -377,6 +402,7 @@ export default Blits.Component('Inicio', {
         zona: this.zona,
         zonaAnterior: this.zonaAnterior,
         navIndice: this.navIndice,
+        focoTela,
         abaIndice: this.abaIndice,
         abaSel: this.abaSel,
         linhaAtiva: this.linhaAtiva,
@@ -388,6 +414,7 @@ export default Blits.Component('Inicio', {
         numAbas: ABAS.length,
         nav: NAV,
         navInicio: NAV_INICIO,
+        telas: TELAS_POR_NAV,
         acoes: ACOES_CARTAO,
       })
 
@@ -417,6 +444,9 @@ export default Blits.Component('Inicio', {
       }
       if (s.zonaAnterior !== this.zonaAnterior) this.zonaAnterior = s.zonaAnterior
       if (s.navIndice !== this.navIndice) this.navIndice = s.navIndice
+      focoTela = s.focoTela
+      const focoAtivo = focoTela[this.navIndice] || 0
+      if (focoAtivo !== this.focoAtivo) this.focoAtivo = focoAtivo
       if (s.abaIndice !== this.abaIndice) this.abaIndice = s.abaIndice
       if (s.linhaAtiva !== this.linhaAtiva) this.linhaAtiva = s.linhaAtiva
       const indiceAtivo = this.linhas[this.linhaAtiva] ? this.linhas[this.linhaAtiva].indice : 0
@@ -486,7 +516,11 @@ export default Blits.Component('Inicio', {
       if (this.zona === 'nav') this.falar(NAV[this.navIndice].rotulo)
       else if (this.zona === 'abas') this.falar(ABAS[this.abaSel].rotulo)
       else if (this.zona === 'contexto') this.falar(ACOES_CARTAO[this.acaoIndice].rotulo)
-      else {
+      else if (this.zona === 'destino') {
+        const tela = TELAS_POR_NAV[this.navIndice]
+        const botao = tela && tela.botoes[this.focoAtivo]
+        if (botao) this.falar(botao.rotulo)
+      } else {
         const linha = this.linhas[this.linhaAtiva]
         if (linha) this.falar(linha.itens[linha.indice].titulo)
       }

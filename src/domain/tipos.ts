@@ -51,6 +51,28 @@ export interface Destino {
   icone: string
   /** false: o ícone não tem versão sólida (ex.: a seta do Voltar); usa o contorno. */
   solido?: boolean
+  /**
+   * Conteúdo do destino no palco. Sem `tela`, o conteúdo é próprio da página (o Início, com
+   * abas e trilhos). Destino novo: só declarar a tela aqui, sem código de foco novo.
+   */
+  tela?: Tela
+}
+
+/** Botão de uma tela de destino (ícone + rótulo, o mesmo botão da coluna). */
+export interface BotaoTela {
+  id: string
+  rotulo: string
+  /** Nome do arquivo em public/icons. */
+  icone: string
+  solido?: boolean
+  /** Recado mostrado pelo OK no botão. */
+  aviso: string
+}
+
+/** Tela de um destino da coluna: título e botões em coluna (↑/↓ escolhem, OK aciona). */
+export interface Tela {
+  titulo: string
+  botoes: BotaoTela[]
 }
 
 /** Ação do menu de contexto do cartão (Ler, Salvar, Ocultar). */
@@ -66,7 +88,10 @@ export interface AcaoCartao {
  * Zonas de foco (docs/spec.md §3). `contexto`: menu de contexto do cartão, aberto pelo OK
  * segurado (docs/teclas-youtube-tv.md).
  */
-export type Zona = 'nav' | 'abas' | 'cartoes' | 'contexto'
+export type Zona = 'nav' | 'abas' | 'cartoes' | 'contexto' | 'destino'
+
+/** Zonas do conteúdo do Início (para onde a coluna devolve o foco no Início). */
+export type ZonaInicio = 'abas' | 'cartoes'
 
 /**
  * Teclas da máquina de foco. `segurar`: OK segurado por 400 ms num cartão (long press; a
@@ -76,10 +101,15 @@ export type Tecla = 'left' | 'right' | 'up' | 'down' | 'enter' | 'back' | 'segur
 
 export interface EstadoFoco {
   zona: Zona
-  /** Zona de onde se entrou na coluna (para voltar). */
-  zonaAnterior: Zona
-  /** Item da coluna em foco = destino atual. */
+  /**
+   * Última zona do Início (abas ou cartões): → ou ☰ na coluna, no Início, volta a ela. Só muda
+   * ao sair do Início; as telas de destino guardam o foco em `focoTela`.
+   */
+  zonaAnterior: ZonaInicio
+  /** Item da coluna em foco = destino atual (focar um item já troca o conteúdo). */
   navIndice: number
+  /** Botão em foco na tela de cada destino (índice em NAV): a memória de foco do destino. */
+  focoTela: number[]
   /** Aba em foco. */
   abaIndice: number
   /** Aba selecionada (conteúdo na tela). */
@@ -95,8 +125,13 @@ export interface ContextoFoco {
   /** Quantos cartões tem cada linha da aba atual. */
   tamanhos: number[]
   numAbas: number
-  nav: { rotulo: string }[]
+  nav: unknown[]
   navInicio: number
+  /**
+   * Tela de cada destino (índice em NAV), ou null (Início: conteúdo próprio da página). Do
+   * botão, a máquina de foco só lê o recado.
+   */
+  telas: ({ botoes: Pick<BotaoTela, 'aviso'>[] } | null)[]
   /** Ações do menu de contexto do cartão (a 1ª, Ler, abre a matéria). */
   acoes: { rotulo: string }[]
 }

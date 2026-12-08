@@ -1,7 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { ABAS, ABA_INICIAL, ACOES_CARTAO, NAV, NAV_INICIO } from '../src/domain/catalogo.ts'
+import {
+  ABAS,
+  ABA_INICIAL,
+  ACOES_CARTAO,
+  AVISO_EM_DESENVOLVIMENTO,
+  NAV,
+  NAV_INICIO,
+  TELAS,
+  TELAS_POR_NAV,
+} from '../src/domain/catalogo.ts'
 import {
   juntarFeeds,
   montarLinhas,
@@ -11,7 +20,7 @@ import {
 } from '../src/domain/materias.ts'
 import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from '../src/domain/tipos.ts'
 import { tempoRelativo } from '../src/domain/tempo.ts'
-import { estadoInicial, proximoFoco, avisoAcao, avisoDestino } from '../src/domain/navegacao.ts'
+import { estadoInicial, proximoFoco, avisoAcao } from '../src/domain/navegacao.ts'
 
 const m = (id: string, data: number, editoria = 'geral', titulo = 't' + id) => ({
   titulo,
@@ -88,6 +97,7 @@ const ctx: ContextoFoco = {
   numAbas: ABAS.length,
   nav: NAV,
   navInicio: NAV_INICIO,
+  telas: TELAS_POR_NAV,
   acoes: ACOES_CARTAO,
 }
 const ir = (e: EstadoFoco, ...teclas: Tecla[]) => {
@@ -125,12 +135,9 @@ test('foco: ← no 1º cartão abre a coluna; → no Início volta à zona anter
   assert.equal(estado.zona, 'cartoes')
 })
 
-test('foco: na coluna, outro destino avisa e o foco fica na coluna', () => {
+test('foco: na coluna, ↑/↓ trocam o destino e param nas pontas', () => {
   const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
-  const r = ir(e0, 'left', 'up', 'enter')
-  assert.equal(r.estado.zona, 'nav')
-  assert.equal(r.estado.navIndice, 0)
-  assert.deepEqual(r.efeito, { tipo: 'avisar', texto: avisoDestino('Busca') })
+  assert.equal(ir(e0, 'left', 'up').estado.navIndice, 0)
   assert.equal(ir(e0, 'left', 'up', 'up').estado.navIndice, 0)
   assert.equal(ir(e0, 'left', ...Array(9).fill('down')).estado.navIndice, NAV.length - 1)
 })
@@ -207,8 +214,8 @@ test('foco: ☰ abre a coluna de qualquer zona e fecha de volta à zona anterior
   r = ir(e0, 'segurar', 'menu')
   assert.equal(r.estado.zona, 'nav')
   assert.equal(ir(r.estado, 'menu').estado.zona, 'cartoes')
-  // Em outro destino, ☰ não fecha a coluna (não há o que focar no palco).
-  assert.equal(ir(e0, 'menu', 'up', 'menu').estado.zona, 'nav')
+  // Em outro destino, ☰ fecha a coluna e entra na tela do destino.
+  assert.equal(ir(e0, 'menu', 'up', 'menu').estado.zona, 'destino')
 })
 
 test('foco: OK segurado fora dos cartões não abre o menu de contexto', () => {
@@ -305,18 +312,91 @@ test('foco: OK na aba sem linhas não faz nada', () => {
   assert.equal(r.efeito, null)
 })
 
-test('foco: OK no Início da coluna fecha a coluna e vai ao 1º cartão', () => {
+test('foco: OK no Início da coluna fecha a coluna e volta ao último cartão em foco', () => {
   const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  // Linha 1, cartão 2; volta ao 0 da linha 1 e abre a coluna com ←.
   const r = ir(e0, 'down', 'right', 'right', 'left', 'left', 'left', 'enter')
   assert.equal(r.estado.zona, 'cartoes')
-  assert.equal(r.estado.linhaAtiva, 0)
-  assert.equal(r.estado.indices[0], 0)
+  assert.equal(r.estado.linhaAtiva, 1)
+  assert.equal(r.estado.indices[1], 0)
   assert.equal(r.efeito, null)
 })
 
-test('foco: OK em outro destino da coluna só avisa', () => {
+test('foco: OK no Início com a coluna aberta pelo ☰ preserva linha e cartão', () => {
   const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
-  const r = ir(e0, 'left', 'up', 'enter')
-  assert.equal(r.estado.zona, 'nav')
-  assert.deepEqual(r.efeito, { tipo: 'avisar', texto: avisoDestino('Busca') })
+  const r = ir(e0, 'down', 'down', 'right', 'menu', 'enter')
+  assert.equal(r.estado.zona, 'cartoes')
+  assert.equal(r.estado.linhaAtiva, 2)
+  assert.equal(r.estado.indices[2], 1)
+})
+
+test('foco: OK no Início com a coluna aberta das abas vai ao último cartão', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const r = ir(e0, 'right', 'up', 'back', 'enter')
+  assert.equal(r.estado.zona, 'cartoes')
+  assert.equal(r.estado.linhaAtiva, 0)
+  assert.equal(r.estado.indices[0], 1)
+})
+
+test('telas: todo destino da coluna, menos o Início, tem tela com título e botão', () => {
+  assert.equal(TELAS_POR_NAV[NAV_INICIO], null)
+  assert.equal(TELAS.length, NAV.length - 1)
+  for (const t of TELAS) {
+    assert.ok(t.titulo)
+    assert.ok(t.botoes.length > 0)
+    for (const b of t.botoes) assert.equal(b.aviso, AVISO_EM_DESENVOLVIMENTO)
+  }
+})
+
+test('destino: OK, → e ☰ na coluna entram na tela; OK no botão mostra o recado', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  for (const t of ['enter', 'right', 'menu'] as Tecla[]) {
+    const r = ir(e0, 'left', 'up', t)
+    assert.equal(r.estado.zona, 'destino')
+    assert.equal(r.efeito, null)
+  }
+  const r = ir(e0, 'left', 'up', 'enter', 'enter')
+  assert.equal(r.estado.zona, 'destino')
+  assert.deepEqual(r.efeito, { tipo: 'avisar', texto: AVISO_EM_DESENVOLVIMENTO })
+})
+
+test('destino: ← e Voltar devolvem à coluna; ↑/↓ param nas pontas da tela', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const dentro = ir(e0, 'left', 'up', 'enter').estado
+  assert.equal(ir(dentro, 'left').estado.zona, 'nav')
+  assert.equal(ir(dentro, 'back').estado.zona, 'nav')
+  const um = TELAS_POR_NAV[0]!.botoes.length - 1
+  assert.equal(ir(dentro, 'down', 'down', 'down').estado.focoTela[0], um)
+  assert.equal(ir(dentro, 'up').estado.focoTela[0], 0)
+})
+
+test('destino: cada tela lembra o foco; o Início guarda linha, cartão e zona', () => {
+  const ctx2: ContextoFoco = {
+    ...ctx,
+    telas: [{ botoes: [{ aviso: 'a' }, { aviso: 'b' }] }, null, { botoes: [{ aviso: 'c' }] }],
+  }
+  const andar = (e: EstadoFoco, ...teclas: Tecla[]) => {
+    for (const t of teclas) e = proximoFoco(e, t, ctx2).estado
+    return e
+  }
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  // Linha 1, cartão 0 no Início; Busca no 2º botão; desce ao 3º destino e volta à Busca.
+  let e = andar(e0, 'down', 'left', 'up', 'right', 'down', 'left', 'down', 'down', 'right')
+  assert.equal(e.zona, 'destino')
+  assert.equal(e.navIndice, 2)
+  e = andar(e, 'left', 'up', 'up', 'right')
+  assert.equal(e.navIndice, 0)
+  assert.equal(e.focoTela[0], 1)
+  assert.equal(proximoFoco(e, 'enter', ctx2).efeito?.tipo, 'avisar')
+  // De volta ao Início pela coluna: → volta aos cartões, na mesma linha.
+  e = andar(e, 'left', 'down', 'right')
+  assert.equal(e.zona, 'cartoes')
+  assert.equal(e.linhaAtiva, 1)
+})
+
+test('destino: destino sem tela ou sem botões deixa o foco na coluna', () => {
+  const ctx2: ContextoFoco = { ...ctx, telas: [{ botoes: [] }, null, null] }
+  const e = { ...estadoInicial(ABA_INICIAL, NAV_INICIO), zona: 'nav' as const, navIndice: 0 }
+  assert.equal(proximoFoco(e, 'enter', ctx2).estado.zona, 'nav')
+  assert.equal(proximoFoco({ ...e, navIndice: 2 }, 'right', ctx2).estado.zona, 'nav')
 })

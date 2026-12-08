@@ -10,8 +10,8 @@ let pararDeAcompanhar: (() => void) | null = null
 /**
  * Aplicação com duas rotas (hash): `#/` a tela inicial e `#/materia/:id` a matéria. O
  * Início fica vivo (`keepAlive`) enquanto a matéria está na tela: ao voltar, aba, linha e
- * cartão em foco são os mesmos. Os outros destinos da coluna seguem como telas
- * provisórias dentro do Início. O foco vai para a página da rota, que trata as teclas.
+ * cartão em foco são os mesmos. Os outros destinos da coluna são telas montadas dentro do
+ * Início (a coluna é fixa, como no YouTube TV; ver domain/navegacao.ts). O foco vai para a página da rota, que trata as teclas.
  *
  * O app Android abre a matéria pelo deep link `readontv://materia/<id>`, que a Activity
  * troca por `#/materia/<id>` (android/, Watch Next).
