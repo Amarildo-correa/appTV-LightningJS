@@ -342,9 +342,12 @@ export default Blits.Component('Inicio', {
     tecla(tecla: Tecla, e?: KeyboardEvent) {
       // Outra tecla com o OK apertado muda o foco: o aperto é descartado, sem ação no keyup.
       if (tecla !== 'enter' && tecla !== 'segurar') cancelarOk(this)
-      const segurando = !!(e && e.repeat === true)
+      const repetindo = !!(e && e.repeat === true)
       const agora = Date.now()
-      if (!segurando) inicioSegurar = agora
+      if (!repetindo) inicioSegurar = agora
+      // Repetição antes do atraso do Android (teclado do PC): ainda não conta como segurar.
+      if (repetindo && agora - inicioSegurar < duracao.atrasoRepeticao) return undefined
+      const segurando = repetindo
       if (segurando !== this.segurando) this.segurando = segurando
       const soltar = () => {
         if (this.segurando) this.segurando = false

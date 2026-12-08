@@ -36,7 +36,7 @@ Os valores vão para `src/theme/tokens.ts` (em `duracao`, mais um token de escal
 - A escala parte do **centro** do item (confirme `mount`/`pivot` no Blits).
 
 **Quando o OK age.** Hoje só o cartão age no keyup; nas outras zonas o OK age no keydown, e o foco sai do botão antes de o efeito aparecer. Para o press ser visto em todos, **o OK passa a agir ao soltar em qualquer zona** (o keydown só liga `okApertado`):
-- Cartão: igual a hoje (keyup abre a matéria; 500 ms abre o menu de contexto, e o cartão volta a 1,0 quando o menu abre).
+- Cartão: igual a hoje (keyup abre a matéria; 400 ms abre o menu de contexto, e o cartão volta a 1,0 quando o menu abre).
 - Abas, coluna e ações do menu de contexto: a ação roda no keyup; não há long press nelas.
 - Repetições do OK não reiniciam nem repetem a ação. Se o foco mudar com a tecla apertada, desligue `okApertado`.
 

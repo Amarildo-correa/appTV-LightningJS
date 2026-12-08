@@ -69,7 +69,7 @@ export interface AcaoCartao {
 export type Zona = 'nav' | 'abas' | 'cartoes' | 'contexto'
 
 /**
- * Teclas da máquina de foco. `segurar`: OK segurado por 500 ms num cartão (long press; a
+ * Teclas da máquina de foco. `segurar`: OK segurado por 400 ms num cartão (long press; a
  * página mede o tempo). `menu`: botão ☰ do controle, abre ou fecha a coluna de navegação.
  */
 export type Tecla = 'left' | 'right' | 'up' | 'down' | 'enter' | 'back' | 'segurar' | 'menu'

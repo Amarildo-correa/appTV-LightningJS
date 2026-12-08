@@ -129,12 +129,17 @@ export const duracao = {
   recadoVisivel: 4500, // tempo para ler a 3 m
   atrasoEsqueleto: 300,
   // Teclas, no padrão do YouTube na TV (docs/teclas-youtube-tv.md):
-  segurarOk: 500, // OK segurado por este tempo num cartão abre o menu de contexto
+  segurarOk: 400, // OK segurado por este tempo (long_press_timeout do Android) num cartão abre o menu de contexto
   /**
    * Tecla segurada: um passo por animação, e a animação dura o passo (movimento contínuo).
    * Horizontal (cartões, abas) e vertical (linhas).
    */
   passoSegurado: { h: 200, v: 300 },
+  /**
+   * Tecla segurada: a 1ª repetição só vale depois deste tempo, como no Android (emulador e TV:
+   * key repeat timeout de 500 ms). No teclado do PC a repetição vem do Windows, com atraso próprio.
+   */
+  atrasoRepeticao: 500,
   pressAperta: 90, // OK apertado: o item em foco encolhe (ease-out)
   pressSolta: 120, // OK solto: volta a 1,0 (ease-out)
   continuo: 2000, // segurando há mais que isto: deslize em velocidade constante (linear)
