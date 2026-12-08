@@ -185,8 +185,6 @@ export const duracao = {
   recado: 200,
   recadoVisivel: 4500, // tempo para ler a 3 m
   atrasoEsqueleto: 300,
-  /** espera máxima pela moldura (fonte, ícones) depois que os dados chegam: app/revelacao.ts */
-  prazoMoldura: 800,
   // Teclas, no padrão do YouTube na TV (docs/teclas-youtube-tv.md):
   segurarOk: 400, // OK segurado por este tempo (long_press_timeout do Android) num cartão abre o menu de contexto
   /**

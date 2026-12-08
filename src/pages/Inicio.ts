@@ -67,8 +67,6 @@ let timerRecado: ReturnType<typeof setTimeout> | 0 = 0
 let ultimoPasso = 0
 /** Quando a tecla começou a ser segurada (o primeiro keydown, sem `repeat`). */
 let inicioSegurar = 0
-/** Libera a moldura sem esperar quem falta (app/revelacao.ts); trocada no init. */
-let liberarMoldura = () => {}
 
 /**
  * Tela inicial (docs/spec.md §2–§6). O foco do Blits fica sempre aqui: a página trata as
@@ -347,7 +345,7 @@ export default Blits.Component('Inicio', {
   hooks: {
     init() {
       // No init, antes das partes existirem: nenhum aviso de "pronta" se perde.
-      liberarMoldura = esperarGrupo(this, PARTES_MOLDURA, () => {
+      esperarGrupo(this, PARTES_MOLDURA, () => {
         this.molduraLiberada = true
       })
     },
@@ -372,9 +370,6 @@ export default Blits.Component('Inicio', {
           this.estado = 'erro'
           this.falar(this.textoErro)
         })
-        // Prazo da moldura contado da chegada dos dados (ou do erro): a tela espera fonte e
-        // ícones, mas uma parte que nunca fica pronta não segura a tela.
-        .then(() => this.$setTimeout(liberarMoldura, duracao.prazoMoldura))
     },
   },
   methods: {

@@ -10,9 +10,8 @@
  * com `!$revelada` e o conteúdo com `$revelada`. A página chama `esperarGrupo` com o nome
  * de todas as partes e repassa `liberada` a elas.
  *
- * O grupo se libera quando todas avisam, ou antes, quando a página chama a função que
- * `esperarGrupo` devolve (a página usa um prazo contado da chegada dos dados): quem ainda
- * falta aparece sozinho, quando ficar pronto. Um SVG que não carrega não segura a tela.
+ * O grupo se libera só quando todas avisam, sem prazo: cortar antes revela uma tela sem
+ * fonte (vazia) numa rede lenta. Um SVG que falha avisa pelo `@error` e não segura a tela.
  */
 
 /** Nome no grupo de cada item da coluna (ItemNavegacao e a lista de pages/Inicio.ts). */
@@ -24,30 +23,20 @@ export interface PaginaGrupo {
   $listen(evento: string, fn: (dado: unknown) => void): void
 }
 
-/**
- * Escuta as `partes` e chama `liberar` uma vez, quando todas estão prontas. Devolve a função
- * que libera na hora, sem esperar quem falta.
- */
+/** Escuta as `partes` e chama `liberar` uma vez, quando todas estão prontas. */
 export function esperarGrupo(
   pagina: PaginaGrupo,
   partes: readonly string[],
   liberar: () => void
-): () => void {
+): void {
   const faltam: Record<string, boolean> = {}
   let quantas = partes.length
-  let liberado = false
-  const abrir = () => {
-    if (liberado) return
-    liberado = true
-    liberar()
-  }
   for (let i = 0; i < partes.length; i++) faltam[partes[i]] = true
   pagina.$listen(PARTE_PRONTA, (parte) => {
     if (typeof parte !== 'string' || !faltam[parte]) return
     faltam[parte] = false
-    if (--quantas === 0) abrir()
+    if (--quantas === 0) liberar()
   })
-  return abrir
 }
 
 interface Parte {
@@ -71,8 +60,13 @@ export const computedRevelacao = {
   },
 }
 
+/** Avisa o grupo que a `parte` ficou pronta (as partes usam via `watchRevelacao`). */
+export function avisarPronta(c: Pick<Parte, '$emit'>, parte: string): void {
+  c.$emit(PARTE_PRONTA, parte)
+}
+
 export const watchRevelacao = {
   pronta(this: Parte, v: boolean) {
-    if (v) this.$emit(PARTE_PRONTA, this.parte)
+    if (v) avisarPronta(this, this.parte)
   },
 }

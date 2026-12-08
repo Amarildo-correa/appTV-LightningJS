@@ -3,6 +3,7 @@ import Blits from '@lightningjs/blits'
 import EsqueletoMateria from '../components/conteudo/EsqueletoMateria.ts'
 import ItemNavegacao from '../components/navegacao/ItemNavegacao.ts'
 import { apertarOk } from '../app/okPress.ts'
+import { avisarPronta, esperarGrupo, parteNav } from '../app/revelacao.ts'
 import { tirarEsqueletoHtml } from '../app/esqueletoHtml.ts'
 import { avisarMateriaAberta, registrarVoltar } from '../app/ponte.ts'
 import { buscarMateria } from '../services/agenciaBrasil.ts'
@@ -11,6 +12,9 @@ import { cor, fonte } from '../theme/tokens.ts'
 /** Narrador (leitura em voz alta) só com `?narrador=1`. */
 const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(location.search)
 
+/** Partes que se revelam juntas (app/revelacao.ts): o botão Voltar e o texto (título ou aviso). */
+const PARTES = [parteNav('voltar'), 'texto']
+
 /**
  * Matéria (rota `#/materia/:id`, `id` = número do guid). Por ora mostra só o título e o
  * botão Voltar, que fica sempre com o foco.
@@ -18,6 +22,11 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
  * Voltar (tecla, ou OK no botão: o botão encolhe ao apertar e volta ao soltar): com histórico, o router volta à tela inicial, mantida
  * viva (`keepAlive`) com o foco no mesmo cartão; aberta direto pelo link, sem histórico,
  * vai para a tela inicial. Se a matéria não estiver mais nos feeds, avisa no lugar do título.
+ *
+ * Revelação única, como no Início: o esqueleto fica até os dados chegarem e o botão e o texto
+ * estarem prontos (fonte e ícone), sem prazo (app/revelacao.ts).
+ * O "A" invisível pede a fonte do título (negrito) já na abertura: o renderer só baixa uma
+ * fonte quando um texto a usa, e o título só a usa quando os dados chegam.
  */
 export default Blits.Component('Materia', {
   components: {
@@ -26,7 +35,8 @@ export default Blits.Component('Materia', {
   },
   template: `
     <Element w="1920" h="1080">
-      <EsqueletoMateria :show="$estado === 'carregando'" />
+      <EsqueletoMateria :show="!$telaLiberada" />
+      <Text content="A" font="$$theme.get('fonte.negrito')" size="56" alpha="0.001" />
       <ItemNavegacao
         x="196"
         y="46"
@@ -35,6 +45,7 @@ export default Blits.Component('Materia', {
         :aberta="true"
         :pressionado="$okApertado"
         :duracao="0"
+        :liberada="$telaLiberada"
       />
       <Text
         :content="$texto"
@@ -46,6 +57,8 @@ export default Blits.Component('Materia', {
         x="216"
         y="150"
         :color="$corTexto"
+        :alpha="$telaLiberada ? 1 : 0.001"
+        @loaded="$textoMedido"
       />
     </Element>
   `,
@@ -55,16 +68,22 @@ export default Blits.Component('Materia', {
   state() {
     return {
       /** Botão Voltar: o mesmo item da coluna de navegação (ícone + rótulo + traço). */
-      botao: { rotulo: 'Voltar', icone: 'voltar', solido: false },
+      botao: { id: 'voltar', rotulo: 'Voltar', icone: 'voltar', solido: false },
       /** carregando | pronto | ausente | erro */
       estado: 'carregando',
       titulo: '',
       motivo: '',
       /** OK apertado (keydown até keyup): o botão Voltar encolhe (app/okPress.ts) */
       okApertado: false,
+      /** botão e texto prontos (app/revelacao.ts) */
+      partesProntas: false,
     }
   },
   computed: {
+    /** esqueleto sai e o conteúdo aparece, tudo junto */
+    telaLiberada() {
+      return this.partesProntas && this.estado !== 'carregando'
+    },
     texto() {
       if (this.estado === 'pronto') return this.titulo
       if (this.estado === 'ausente') return 'Esta matéria não está mais na lista da Agência Brasil.'
@@ -88,7 +107,15 @@ export default Blits.Component('Materia', {
     },
   },
   hooks: {
+    init() {
+      // No init, antes das partes existirem: nenhum aviso de "pronta" se perde.
+      esperarGrupo(this, PARTES, () => {
+        this.partesProntas = true
+      })
+    },
     ready() {
+      // Acesso ao estado pelos testes no navegador: no dev, ou no build com ?teste=1.
+      if (import.meta.env.DEV || /[?&]teste=1/.test(location.search)) window.__materia = this
       tirarEsqueletoHtml()
       registrarVoltar(() => this.voltar())
       buscarMateria(this.id)
@@ -114,6 +141,10 @@ export default Blits.Component('Materia', {
     },
   },
   methods: {
+    textoMedido(dimensoes: { w: number }) {
+      // O texto vazio do carregamento não conta: só o título ou o aviso, já com a fonte.
+      if (dimensoes.w > 0 && this.estado !== 'carregando') avisarPronta(this, 'texto')
+    },
     voltar() {
       // Voltar repetido durante a troca de tela (ex.: vindo do Android) não volta duas vezes.
       if (this.$router.state.navigating) return

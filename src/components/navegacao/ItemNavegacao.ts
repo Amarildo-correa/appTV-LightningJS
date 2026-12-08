@@ -110,16 +110,18 @@ export default Blits.Component('ItemNavegacao', {
     }
   },
   computed: {
-    /** ícone à vista carregado (ou falhou) */
+    /** ícone à vista carregado (ou falhou) e, com o rótulo à vista, o rótulo medido */
     pronta() {
-      return this.solido ? this.solidoPronto : this.contornoPronto
+      const icone = this.solido ? this.solidoPronto : this.contornoPronto
+      return icone && (!this.aberta || this.larguraRotulo > 0)
     },
     parte() {
       return parteNav(this.item.id)
     },
     ...computedRevelacao,
     alphaRotulo() {
-      // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
+      // 0,001 até medir (e até a revelação): o renderer só gera o layout de texto com alpha > 0.
+      if (!this.revelada) return 0.001
       if (this.aberta) return 1
       return this.larguraRotulo > 0 ? 0 : 0.001
     },
