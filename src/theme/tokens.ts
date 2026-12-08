@@ -137,9 +137,9 @@ export const duracao = {
   passoSegurado: { h: 200, v: 300 },
   /**
    * Tecla segurada: a 1ª repetição só vale depois deste tempo, como no Android (emulador e TV:
-   * key repeat timeout de 500 ms). No teclado do PC a repetição vem do Windows, com atraso próprio.
+   * key repeat timeout de 400 ms). No teclado do PC a repetição vem do Windows, com atraso próprio.
    */
-  atrasoRepeticao: 500,
+  atrasoRepeticao: 400,
   pressAperta: 90, // OK apertado: o item em foco encolhe (ease-out)
   pressSolta: 120, // OK solto: volta a 1,0 (ease-out)
   continuo: 2000, // segurando há mais que isto: deslize em velocidade constante (linear)
