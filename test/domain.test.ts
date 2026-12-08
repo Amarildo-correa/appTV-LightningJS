@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-import { ABAS, ABA_INICIAL, NAV, NAV_INICIO } from '../src/domain/catalogo.ts'
+import { ABAS, ABA_INICIAL, ACOES_CARTAO, NAV, NAV_INICIO } from '../src/domain/catalogo.ts'
 import {
   juntarFeeds,
   montarLinhas,
@@ -11,7 +11,7 @@ import {
 } from '../src/domain/materias.ts'
 import type { ContextoFoco, Efeito, EstadoFoco, Tecla } from '../src/domain/tipos.ts'
 import { tempoRelativo } from '../src/domain/tempo.ts'
-import { estadoInicial, proximoFoco, avisoDestino } from '../src/domain/navegacao.ts'
+import { estadoInicial, proximoFoco, avisoAcao, avisoDestino } from '../src/domain/navegacao.ts'
 
 const m = (id: string, data: number, editoria = 'geral', titulo = 't' + id) => ({
   titulo,
@@ -88,6 +88,7 @@ const ctx: ContextoFoco = {
   numAbas: ABAS.length,
   nav: NAV,
   navInicio: NAV_INICIO,
+  acoes: ACOES_CARTAO,
 }
 const ir = (e: EstadoFoco, ...teclas: Tecla[]) => {
   let r: { estado: EstadoFoco; efeito: Efeito } = { estado: e, efeito: null }
@@ -161,6 +162,59 @@ test('foco: Voltar nos cartões sobe para as abas e para a linha 0; OK abre a ma
   assert.equal(r.estado.zona, 'abas')
   assert.equal(r.estado.linhaAtiva, 0)
   assert.deepEqual(ir(e0, 'enter').efeito, { tipo: 'abrir' })
+})
+
+test('foco: OK segurado no cartão abre o menu de contexto na 1ª ação; ↑/↓ param nas pontas', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  let r = ir(e0, 'down', 'right', 'segurar')
+  assert.equal(r.estado.zona, 'contexto')
+  assert.equal(r.estado.acaoIndice, 0)
+  assert.equal(r.efeito, null)
+  assert.equal(ir(r.estado, 'up').estado.acaoIndice, 0)
+  r = ir(r.estado, 'down', 'down', 'down')
+  assert.equal(r.estado.acaoIndice, ACOES_CARTAO.length - 1)
+  // O cartão em foco não muda com o menu aberto.
+  assert.equal(r.estado.linhaAtiva, 1)
+  assert.equal(r.estado.indices[1], 1)
+})
+
+test('foco: no menu de contexto, Ler abre a matéria; as outras avisam; Voltar e ← fecham', () => {
+  const aberto = ir(estadoInicial(ABA_INICIAL, NAV_INICIO), 'segurar').estado
+  let r = ir(aberto, 'enter')
+  assert.equal(r.estado.zona, 'cartoes')
+  assert.deepEqual(r.efeito, { tipo: 'abrir' })
+  r = ir(aberto, 'down', 'enter')
+  assert.equal(r.estado.zona, 'cartoes')
+  assert.deepEqual(r.efeito, { tipo: 'avisar', texto: avisoAcao('Salvar') })
+  assert.deepEqual(ir(aberto, 'down', 'down', 'enter').efeito, {
+    tipo: 'avisar',
+    texto: avisoAcao('Ocultar'),
+  })
+  assert.equal(ir(aberto, 'back').estado.zona, 'cartoes')
+  assert.equal(ir(aberto, 'left').estado.zona, 'cartoes')
+  assert.equal(ir(aberto, 'right').estado.zona, 'contexto')
+})
+
+test('foco: ☰ abre a coluna de qualquer zona e fecha de volta à zona anterior', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  let r = ir(e0, 'menu')
+  assert.equal(r.estado.zona, 'nav')
+  assert.equal(ir(r.estado, 'menu').estado.zona, 'cartoes')
+  r = ir(e0, 'up', 'menu')
+  assert.equal(r.estado.zonaAnterior, 'abas')
+  assert.equal(ir(r.estado, 'menu').estado.zona, 'abas')
+  // Do menu de contexto, a coluna volta aos cartões (o menu fecha).
+  r = ir(e0, 'segurar', 'menu')
+  assert.equal(r.estado.zona, 'nav')
+  assert.equal(ir(r.estado, 'menu').estado.zona, 'cartoes')
+  // Em outro destino, ☰ não fecha a coluna (não há o que focar no palco).
+  assert.equal(ir(e0, 'menu', 'up', 'menu').estado.zona, 'nav')
+})
+
+test('foco: OK segurado fora dos cartões não abre o menu de contexto', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  assert.equal(ir(e0, 'up', 'segurar').estado.zona, 'abas')
+  assert.equal(ir(e0, 'left', 'segurar').estado.zona, 'nav')
 })
 
 test('foco: ↓ nas abas sem linhas não sai das abas', () => {

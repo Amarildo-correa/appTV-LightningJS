@@ -14,7 +14,12 @@ export const cor = {
   foco: '#F5C542', // EXCLUSIVO do foco do controle
   iconeFallback: '#7A7A7A', // ícone do quadro sem imagem; decorativo, 3,07:1 sobre neutro
   regua: '#525252', // régua sob as abas; decorativa, 2,40:1
+  painel: '#1F1F1F', // menu de contexto do cartão; tinta ≈ 13,8:1, repouso ≈ 9,5:1, foco ≈ 10,2:1
+  veu: '#000000', // escurece o palco atrás do menu de contexto (com alpha `veuAlpha`)
 } as const
+
+/** Opacidade do véu atrás do menu de contexto. */
+export const veuAlpha = 0.6
 
 /**
  * Regra única de cor por estado, para texto, ícone e traço (components/comum/Traco.ts):
@@ -106,6 +111,14 @@ export const duracao = {
   recado: 200,
   recadoVisivel: 4500, // tempo para ler a 3 m
   atrasoEsqueleto: 300,
+  // Teclas, no padrão do YouTube na TV (docs/teclas-youtube-tv.md):
+  segurarOk: 500, // OK segurado por este tempo num cartão abre o menu de contexto
+  /**
+   * Tecla segurada: um passo por animação, e a animação dura o passo (movimento contínuo).
+   * Horizontal (cartões, abas) e vertical (linhas).
+   */
+  passoSegurado: { h: 200, v: 300 },
+  continuo: 2000, // segurando há mais que isto: deslize em velocidade constante (linear)
 } as const
 
 export default { cor, fonte, tipo, geo, duracao }

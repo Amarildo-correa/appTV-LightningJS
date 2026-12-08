@@ -10,6 +10,8 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 | [fontes-blits-lightning3.md](fontes-blits-lightning3.md) | Mapa da documentação oficial, por assunto, com links do site e do GitHub (Markdown cru) |
 | [consulta-e-ferramentas-ia.md](consulta-e-ferramentas-ia.md) | Como consultar as docs nesta máquina (Context7, `gh`, `curl`) e o que existe (ou não) de IA/MCP/skills para LightningJS |
 | [ecossistema-e-versoes.md](ecossistema-e-versoes.md) | Pacotes npm, versões, o que é Lightning 2 × 3, SolidTV, RDK/Firebolt, e o que evitar |
+| [arquitetura-clientes-api.md](arquitetura-clientes-api.md) | Direção futura: clientes com contrato OpenAPI (REST, JSON), BFF, cache e pré-carga do próximo conteúdo |
+| [teclas-youtube-tv.md](teclas-youtube-tv.md) | Como o YouTube na TV trata teclas (clique curto, long press, repetição do D-pad, ☰) e como replicar no Blits |
 
 ## Ordem de consulta recomendada
 

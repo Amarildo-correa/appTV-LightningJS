@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
@@ -37,8 +38,8 @@ import java.util.concurrent.Executors
  *
  * Deep link `readontv://materia/<id>` (Watch Next, ver [WatchNext]): abre o app na rota
  * `#/materia/<id>`; com o app já aberto (singleTask), troca só a rota, sem recarregar.
- * Voltar é repassado à página (o WebView não entrega essa tecla a ela): se a página não o
- * tratar, como na tela inicial, o app fecha (TV-DB).
+ * Voltar e o botão ☰ são repassados à página pela ponte (o WebView não entrega essas teclas
+ * a ela). Voltar: se a página não o tratar, como na tela inicial, o app fecha (TV-DB).
  */
 class MainActivity : ComponentActivity() {
   private val principal = Handler(Looper.getMainLooper())
@@ -105,6 +106,19 @@ class MainActivity : ComponentActivity() {
       url = comRota(url, rota)
       carregarApp()
     }
+  }
+
+  /**
+   * Botão ☰ (`KEYCODE_MENU`) dos controles que o têm: abre ou fecha a coluna de navegação.
+   * O WebView não garante entregar essa tecla à página, então ela é interceptada aqui
+   * (aperto e soltura) e repassada pela ponte, uma vez por aperto (src/app/ponte.ts).
+   */
+  override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (event.keyCode != KeyEvent.KEYCODE_MENU) return super.dispatchKeyEvent(event)
+    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && revelado) {
+      app?.evaluateJavascript("window.readOnTV && window.readOnTV.menu()", null)
+    }
+    return true
   }
 
   override fun onResume() {

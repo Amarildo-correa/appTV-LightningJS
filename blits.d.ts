@@ -7,7 +7,7 @@ declare global {
     // Estado da página acessível pelos testes no navegador (?teste=1 ou dev).
     __inicio?: unknown
     // Ponte com o app Android (src/app/ponte.ts).
-    readOnTV?: { voltar(): boolean }
+    readOnTV?: { voltar(): boolean; menu(): void }
     ReadOnTVNativo?: { postMessage(mensagem: string): void }
   }
 }

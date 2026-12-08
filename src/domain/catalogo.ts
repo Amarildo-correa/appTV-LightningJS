@@ -3,7 +3,7 @@
  * Regras em docs/spec.md §4 (dados) e §2 (estrutura).
  */
 
-import type { Aba, Destino } from './tipos.ts'
+import type { Aba, AcaoCartao, Destino } from './tipos.ts'
 
 /**
  * Feeds da Agência Brasil em ordem de prioridade. Uma matéria que aparece em vários
@@ -76,6 +76,16 @@ export const NAV: Destino[] = [
 ]
 
 export const NAV_INICIO = NAV.findIndex((n) => n.id === 'inicio')
+
+/**
+ * Menu de contexto do cartão (OK segurado). Ler abre a matéria; Salvar e Ocultar ainda não
+ * têm ação nesta prévia (mostram o recado).
+ */
+export const ACOES_CARTAO: AcaoCartao[] = [
+  { id: 'ler', rotulo: 'Ler', icone: 'ler', solido: false },
+  { id: 'salvar', rotulo: 'Salvar', icone: 'salvar', solido: false },
+  { id: 'ocultar', rotulo: 'Ocultar', icone: 'ocultar', solido: false },
+]
 
 /** Matérias por linha (trilho). */
 export const POR_LINHA = 10

@@ -5,7 +5,12 @@ O comportamento é o da maquete: [disposable-base/docs/spec.md](../disposable-ba
 ## Escopo
 
 - Tela inicial: coluna de navegação, abas de editoria e trilhos de matérias (RSS da Agência Brasil).
-- Navegação só por direcional, OK e Voltar (mapa de teclas do §3 da spec original, conferido por script).
+- Navegação por direcional, OK e Voltar (mapa de teclas do §3 da spec original, conferido por script), mais o botão ☰ e o OK segurado (abaixo).
+- Teclas no padrão do YouTube na TV ([teclas-youtube-tv.md](teclas-youtube-tv.md)):
+  - **OK no cartão:** o clique curto vale ao soltar a tecla. Segurado por 500 ms, abre o menu de contexto do cartão (Ler, Salvar, Ocultar), e soltar depois não abre a matéria. Fora dos cartões, o OK age ao apertar.
+  - **Menu de contexto:** ↑/↓ escolhem, OK executa e fecha (Ler abre a matéria; Salvar e Ocultar mostram o recado "ação fora desta prévia"), Voltar e ← fecham. O foco volta ao mesmo cartão.
+  - **Tecla segurada:** um passo a cada 200 ms (cartões e abas) ou 300 ms (linhas), com deslize contínuo; depois de 2 s, velocidade constante (curva linear). Soltar não anda um passo a mais.
+  - **☰ (ContextMenu, keyCode 93; no Android, `KEYCODE_MENU` pela ponte):** abre a coluna de navegação de qualquer zona; com a coluna aberta no Início, fecha e volta à zona anterior.
 - Fora do escopo: mouse/toque, tecla S, leitura da matéria e o conteúdo de Busca, Inscrições, Biblioteca, Tempo, Configurações e Conta (mostram o recado).
 - Navegador mínimo: Chromium 52 (build legado).
 
@@ -14,6 +19,8 @@ O comportamento é o da maquete: [disposable-base/docs/spec.md](../disposable-ba
 | Assunto | Arquivo |
 |---|---|
 | Foco, teclas, abas, linhas, moldura | `src/pages/Inicio.ts` |
+| Máquina de foco (zonas, menu de contexto, ☰) | `src/domain/navegacao.ts` |
+| Mapa de teclas e ponte com o Android | `src/app/teclas.ts`, `src/app/ponte.ts` |
 | Coluna e destinos | `src/components/` |
 | Linha de cartões (virtualizada) | `src/components/conteudo/Linha.ts` |
 | Regras puras (tempo relativo, texto do cartão) | `src/domain/materias.ts` |
@@ -27,6 +34,6 @@ O comportamento é o da maquete: [disposable-base/docs/spec.md](../disposable-ba
 - Aviso de erro em Medium (500), não Regular (400).
 - Moldura de foco única, fixa no palco; no deslize de 180 ms o cartão passa por baixo dela.
 - O ícone de "sem imagem" também aparece enquanto a foto carrega.
-- Com a tecla segurada, o cartão anterior e o adiantado só são montados quando a tecla é solta.
+- Com a tecla segurada, o cartão adiantado (e o anterior, nas linhas fora de foco) só é montado quando a tecla é solta.
 - O tempo relativo é recalculado a cada troca de aba, não a cada montagem de cartão.
 - A piscada usa transição de alpha do Blits (duração 0 e depois 280 ms), não a Web Animations API.

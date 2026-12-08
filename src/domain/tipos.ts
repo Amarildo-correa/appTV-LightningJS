@@ -53,10 +53,26 @@ export interface Destino {
   solido?: boolean
 }
 
-/** Zonas de foco (docs/spec.md §3). */
-export type Zona = 'nav' | 'abas' | 'cartoes'
+/** Ação do menu de contexto do cartão (Ler, Salvar, Ocultar). */
+export interface AcaoCartao {
+  id: string
+  rotulo: string
+  /** Nome do arquivo em public/icons (só contorno: `solido: false`). */
+  icone: string
+  solido: false
+}
 
-export type Tecla = 'left' | 'right' | 'up' | 'down' | 'enter' | 'back'
+/**
+ * Zonas de foco (docs/spec.md §3). `contexto`: menu de contexto do cartão, aberto pelo OK
+ * segurado (docs/teclas-youtube-tv.md).
+ */
+export type Zona = 'nav' | 'abas' | 'cartoes' | 'contexto'
+
+/**
+ * Teclas da máquina de foco. `segurar`: OK segurado por 500 ms num cartão (long press; a
+ * página mede o tempo). `menu`: botão ☰ do controle, abre ou fecha a coluna de navegação.
+ */
+export type Tecla = 'left' | 'right' | 'up' | 'down' | 'enter' | 'back' | 'segurar' | 'menu'
 
 export interface EstadoFoco {
   zona: Zona
@@ -71,6 +87,8 @@ export interface EstadoFoco {
   linhaAtiva: number
   /** Cartão em foco de cada linha. */
   indices: number[]
+  /** Ação em foco no menu de contexto do cartão. */
+  acaoIndice: number
 }
 
 export interface ContextoFoco {
@@ -79,6 +97,8 @@ export interface ContextoFoco {
   numAbas: number
   nav: { rotulo: string }[]
   navInicio: number
+  /** Ações do menu de contexto do cartão (a 1ª, Ler, abre a matéria). */
+  acoes: { rotulo: string }[]
 }
 
 /** `abrir`: OK num cartão abre a matéria em foco (a página resolve qual). */

@@ -4,7 +4,7 @@
  * `PosterTitle` do blits-example-app (https://github.com/lightning-js/blits-example-app),
  * Copyright 2023 Comcast Cable Communications Management, LLC, Apache-2.0.
  * Mudanças: o foco é decidido pela página (prop `indice`), não pelo foco do Blits; itens
- * virtualizados com `:range`; deslize desligado com a tecla segurada; o cartão deixou de
+ * virtualizados com `:range`; deslize em velocidade constante com a tecla segurada; o cartão deixou de
  * ser um componente e virou elementos simples no for-loop (ver abaixo).
  */
 import Blits from '@lightningjs/blits'
@@ -15,7 +15,7 @@ import type { CartaoVisao } from '../../domain/tipos.ts'
  * Trilho horizontal de cartões (design-system §5.4). O cartão em foco fica fixo na borda
  * do palco e quem desliza é o trilho. Só ficam montados o cartão anterior ao foco e os 3
  * seguintes (os visíveis + 1 adiantado): as fotos só são pedidas para eles. Com a tecla
- * segurada, só os 3 visíveis (`enxuta`).
+ * segurada, sem o adiantado (`enxuta`).
  *
  * Cartão: faixa de texto fixa (título em até 2 linhas, alinhado embaixo pelo `mount`, e
  * linha de apoio) + foto 2:1. O foco só troca a cor do título, na hora; a borda de
@@ -29,7 +29,7 @@ import type { CartaoVisao } from '../../domain/tipos.ts'
  */
 export default Blits.Component('Linha', {
   template: `
-    <Element :x.transition="{value: $indice * -800, duration: $duracao, easing: 'ease-out'}">
+    <Element :x.transition="{value: $indice * -800, duration: $duracao, easing: $curva}">
       <Element
         :for="(item, index) in $itens"
         :range="{from: $inicio, to: $fim}"
@@ -85,18 +85,21 @@ export default Blits.Component('Linha', {
     indice: 0,
     /** true quando o foco está nesta linha (zona de cartões e linha ativa) */
     ativa: false,
-    /** duração do deslize em ms (0 com a tecla segurada) */
+    /** duração do deslize em ms (com a tecla segurada, a do passo: docs/teclas-youtube-tv.md) */
     duracao: 180,
+    /** curva do deslize: `linear` depois de 2 s segurando (velocidade constante) */
+    curva: 'ease-out',
     /**
-     * Tecla segurada: monta só os 3 cartões visíveis (sem o anterior, cortado à esquerda,
-     * nem o adiantado). Cada linha nova custa 40% menos enquanto se rola rápido; os outros
-     * entram quando a tecla é solta.
+     * Tecla segurada: sem o cartão adiantado, e sem o anterior nas linhas que não estão em
+     * foco (cada linha nova custa 40% menos enquanto se rola rápido). Na linha em foco o
+     * anterior fica: com o deslize animado, ele sai pela esquerda em vez de sumir.
+     * Os outros entram quando a tecla é solta.
      */
     enxuta: false,
   },
   computed: {
     inicio() {
-      return this.enxuta ? this.indice : Math.max(0, this.indice - 1)
+      return this.enxuta && !this.ativa ? this.indice : Math.max(0, this.indice - 1)
     },
     fim() {
       return this.indice + (this.enxuta ? 3 : 4)

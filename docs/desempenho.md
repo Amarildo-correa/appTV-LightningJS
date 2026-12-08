@@ -7,7 +7,7 @@ Prioridade do projeto: TV fraca e antiga. Medido no Chromium 52.0.2743.0 (build 
 1. **Sem componente por cartão.** Os cartões são elementos simples no for-loop da `Linha`. Era o maior custo ao descer de linha.
 2. **Texto do cartão pronto.** `paraCartao()` (`src/domain/materias.ts`) roda uma vez por aba, não por montagem.
 3. **Moldura de foco única** no palco, em vez de 2 retângulos por cartão.
-4. **Tecla segurada:** repetições que chegam antes do próximo quadro são descartadas (rAF); a prop `enxuta` da `Linha` monta só os 3 cartões visíveis. Os demais montam ao soltar a tecla.
+4. **Tecla segurada** (padrão do YouTube na TV, [teclas-youtube-tv.md](teclas-youtube-tv.md)): um passo por animação, 200 ms na horizontal e 300 ms na vertical, e o deslize dura o passo. As repetições que chegam antes são descartadas, sem fila. São ~5 passos/s, contra até 20 com o descarte por quadro (rAF) usado antes, então há menos linhas e cartões montados por segundo. A prop `enxuta` da `Linha` tira o cartão adiantado e, nas linhas fora de foco, o anterior; os demais montam ao soltar a tecla. Os FPS da tabela abaixo foram medidos com o modelo anterior (rAF, deslize desligado) e não foram refeitos.
 5. **Virtualização** das linhas e `gpuMemory` com teto de 96 MB: o renderer não redimensiona imagens, e cada foto de 1170×700 ocupa ~3,3 MB de GPU.
 6. **Build enxuto:** sem `.ttf` nem `.config.json` das fontes (~1,2 MB a menos); `dist` com 1,8 MB (era 3,0 MB).
 7. **`index.html` sem `<style>` inline**, usando atributos `style`: evita o erro intermitente `vite:html-inline-proxy` no Windows (letra do drive).
