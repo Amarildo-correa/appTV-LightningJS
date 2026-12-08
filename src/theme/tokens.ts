@@ -12,7 +12,6 @@ export const cor = {
   suave: '#B3B3B3', // só o aviso de erro
   roxo: '#9B87FF', // marca; 6,52:1
   foco: '#F5C542', // EXCLUSIVO do foco do controle
-  iconeFallback: '#7A7A7A', // ícone do quadro sem imagem; decorativo, 3,07:1 sobre neutro
   regua: '#525252', // régua sob as abas; decorativa, 2,40:1
   painel: '#1F1F1F', // menu de contexto do cartão; tinta ≈ 13,8:1, repouso ≈ 9,5:1, foco ≈ 10,2:1
   veu: '#000000', // escurece o palco atrás do menu de contexto (com alpha `veuAlpha`)

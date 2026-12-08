@@ -72,14 +72,6 @@ export default Blits.Component('Linha', {
           />
         </Layout>
         <Element x="12" y="169" w="736" h="368" color="$$theme.get('cor.neutro')">
-          <Element
-            src="icons/sem-imagem.svg"
-            x="320"
-            y="136"
-            w="96"
-            h="96"
-            color="$$theme.get('cor.iconeFallback')"
-          />
           <Element :src="$item.imagem" fit="cover" w="736" h="368" />
         </Element>
       </Element>
