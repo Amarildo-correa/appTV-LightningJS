@@ -1,7 +1,7 @@
 /**
  * Núcleo do OK de toda tela (docs/design-system.md "Press do OK"): o keydown liga
  * `okApertado` (a tela repassa como `pressionado` ao item em foco) e a ação roda no keyup.
- * Repetições do OK são ignoradas. Opcional: long press (`longo`), que age sozinho depois de
+ * Repetições do OK são ignoradas, inclusive keydown sem `repeat` antes do keyup. Opcional: long press (`longo`), que age sozinho depois de
  * `ms` e consome o keyup.
  *
  * Uso, no `input` da tela (a tela precisa ter `okApertado: false` no estado):
@@ -36,6 +36,30 @@ interface EstadoOk {
 }
 
 const estados = new WeakMap<object, EstadoOk>()
+
+/** keyCode do OK (Enter; o DPAD_CENTER do Android chega como 13 na WebView). */
+const TECLA_OK = 13
+
+/**
+ * OK fisicamente apertado (entre o keydown e o keyup), em qualquer tela. Algumas WebViews
+ * (emulador GoogleTV_Limited_Hardware) mandam, com o OK segurado, um 2º keydown sem
+ * `repeat`; sem esta trava ele valia como aperto novo e, depois do long press, o keyup
+ * acionava o "Ler" do menu de contexto. Solto pelo keyup real (ouvido aqui, não pelo
+ * tratador da tela, que some se a tela for destruída) ou quando a janela perde o foco.
+ */
+let okPreso = false
+if (typeof window !== 'undefined') {
+  window.addEventListener(
+    'keyup',
+    (e) => {
+      if (e.keyCode === TECLA_OK) okPreso = false
+    },
+    true
+  )
+  window.addEventListener('blur', () => {
+    okPreso = false
+  })
+}
 
 const estadoDe = (pagina: object): EstadoOk => {
   let s = estados.get(pagina)
@@ -72,7 +96,8 @@ export const soltarOk = (pagina: PaginaOk, opcoes: OpcoesOk): void => {
 /** keydown do OK. Devolve o tratador do keyup (o Blits o chama quando a tecla é solta). */
 export const apertarOk = (pagina: PaginaOk, opcoes: OpcoesOk, e?: KeyboardEvent): (() => void) => {
   const soltar = () => soltarOk(pagina, opcoes)
-  if (e && e.repeat === true) return soltar
+  if (e && (e.repeat === true || okPreso)) return soltar
+  if (e) okPreso = true
   const s = estadoDe(pagina)
   s.consumido = false
   if (opcoes.pronto && !opcoes.pronto()) return soltar
