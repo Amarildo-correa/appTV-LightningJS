@@ -1,6 +1,7 @@
 import Blits from '@lightningjs/blits'
 
 import Aba from './Aba.ts'
+import EsqueletoAbas from './EsqueletoAbas.ts'
 import { ABAS } from '../../domain/catalogo.ts'
 
 /** Cada aba: texto + 2 × 28 de padding; 12 px entre abas. */
@@ -12,7 +13,6 @@ const CABE = 1608
 const PALCO_X = 216
 
 const abas = ABAS.map((a, i) => ({ id: a.id, rotulo: a.rotulo, indice: i }))
-
 /**
  * Trilho de abas (design-system §5.3). A aba selecionada fica fixa onde fica a 1ª e quem
  * desliza é o trilho. O cabeçalho recorta 1920×110 a partir do x 0 da tela: as abas
@@ -26,9 +26,11 @@ const abas = ABAS.map((a, i) => ({ id: a.id, rotulo: a.rotulo, indice: i }))
 export default Blits.Component('Abas', {
   components: {
     Aba,
+    EsqueletoAbas,
   },
   template: `
     <Element w="1920" h="110" clipping="true">
+      <EsqueletoAbas :show="$esperando" y="54" />
       <Element
         y="54"
         :x.transition="{value: $trilhoX, duration: $pronto ? $duracao : 0, easing: 'ease-out'}"
@@ -71,6 +73,10 @@ export default Blits.Component('Abas', {
     }
   },
   computed: {
+    /** fonte ainda não chegou (nem todas as abas medidas): mostra o esqueleto */
+    esperando() {
+      return !this.pronto
+    },
     trilhoX() {
       if (this.larguraTotal <= CABE) return PALCO_X
       return PALCO_X - this.posicoes[this.selecionada]

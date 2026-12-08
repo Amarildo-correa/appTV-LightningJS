@@ -63,6 +63,17 @@ export const linhaDeBase = (tamanho: number, alturaLinha: number): number => {
   return (alturaLinha - caixa) / 2 + inter.ascender * escala
 }
 
+/**
+ * Esqueletos dos botões da coluna e das abas: retângulos estáticos em `cor.neutro`, com
+ * medidas fixas (não seguem a UI real; se a UI mudar, ajustar aqui à parte).
+ * Coluna: um quadrado no lugar do ícone de cada item. Abas: `quantidade` barras iguais,
+ * a cada `passo`, a partir de `x`.
+ */
+export const esqueleto = {
+  nav: { x: 17, y: 15, lado: 42 },
+  aba: { x: 244, y: 17, w: 160, h: 22, passo: 220, quantidade: 7 },
+} as const
+
 const RAIL = 208
 const RAIL_ABERTA = 480
 
@@ -168,4 +179,4 @@ export const duracao = {
  */
 export const escala = { press: 0.96, pressBotao: 0.94 } as const
 
-export default { cor, fonte, tipo, geo, moldura, tela, duracao, escala }
+export default { cor, fonte, tipo, geo, moldura, tela, duracao, escala, esqueleto }

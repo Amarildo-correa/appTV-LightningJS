@@ -19,11 +19,21 @@ import { corDoEstado } from '../../theme/tokens.ts'
  *
  * Traço (components/comum/Traco.ts) sob a linha de base do rótulo: só sob o ícone com a
  * coluna fechada, até o fim do rótulo com ela aberta.
+ *
+ * Esqueleto (tokens `esqueleto.nav`): um quadrado estático no lugar do ícone até a textura chegar.
  */
 export default Blits.Component('ItemNavegacao', {
   template: `
     <Element w="320" h="72">
       <Element w="320" h="72" :scale.transition="$transicao">
+        <Element
+          :show="$mostrarEsqueleto"
+          x="$$theme.get('esqueleto.nav.x')"
+          y="$$theme.get('esqueleto.nav.y')"
+          w="$$theme.get('esqueleto.nav.lado')"
+          h="$$theme.get('esqueleto.nav.lado')"
+          color="$$theme.get('cor.neutro')"
+        />
         <Element
           :src="'icons/' + $item.icone + '.svg'"
           x="17"
@@ -32,6 +42,8 @@ export default Blits.Component('ItemNavegacao', {
           h="42"
           :alpha="$solido ? 0 : 1"
           :color="$corItem"
+          @loaded="$contornoCarregou"
+          @error="$contornoCarregou"
         />
         <Element
           :src="$srcSolido"
@@ -41,6 +53,8 @@ export default Blits.Component('ItemNavegacao', {
           h="42"
           :alpha="$solido ? 1 : 0"
           :color="$corItem"
+          @loaded="$solidoCarregou"
+          @error="$solidoCarregou"
         />
         <Text
           :content="$item.rotulo"
@@ -81,9 +95,16 @@ export default Blits.Component('ItemNavegacao', {
   state() {
     return {
       larguraRotulo: 0,
+      /** textura de cada ícone pronta (ou falhou: o esqueleto não fica para sempre) */
+      contornoPronto: false,
+      solidoPronto: false,
     }
   },
   computed: {
+    /** Esqueleto (quadrado estático em `neutro`) até o ícone à vista carregar. */
+    mostrarEsqueleto() {
+      return !(this.solido ? this.solidoPronto : this.contornoPronto)
+    },
     alphaRotulo() {
       // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
       if (this.aberta) return 1
@@ -103,6 +124,12 @@ export default Blits.Component('ItemNavegacao', {
     },
   },
   methods: {
+    contornoCarregou() {
+      if (!this.contornoPronto) this.contornoPronto = true
+    },
+    solidoCarregou() {
+      if (!this.solidoPronto) this.solidoPronto = true
+    },
     medir(dimensoes: { w: number }) {
       // Medido uma vez, quando o texto fica pronto (nunca dentro de um tratamento de tecla).
       // Um texto escondido (alpha 0) perde o layout e pode avisar com largura 0: ignorar.
