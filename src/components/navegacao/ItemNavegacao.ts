@@ -23,7 +23,7 @@ import { corDoEstado } from '../../theme/tokens.ts'
  *
  * Esqueleto (tokens `esqueleto.nav`): um quadrado estático no lugar do ícone até a textura
  * chegar e a moldura se revelar junta (app/revelacao.ts). Até lá os ícones ficam com alpha
- * 0,001, não 0, para a textura carregar.
+ * 0,001, não 0, para a textura carregar, e o traço fica escondido.
  */
 export default Blits.Component('ItemNavegacao', {
   template: `
@@ -71,14 +71,16 @@ export default Blits.Component('ItemNavegacao', {
           :alpha.transition="{value: $alphaRotulo, duration: $duracao}"
           @loaded="$medir"
         />
-        <Traco
-          x="20"
-          estilo="nav"
-          :largura="$aberta ? 60 + $larguraRotulo : 36"
-          :duracao="$duracao"
-          :focado="$focado"
-          :ativo="$ativo"
-        />
+        <Element :alpha="$revelada ? 1 : 0">
+          <Traco
+            x="20"
+            estilo="nav"
+            :largura="$aberta ? 60 + $larguraRotulo : 36"
+            :duracao="$duracao"
+            :focado="$focado"
+            :ativo="$ativo"
+          />
+        </Element>
       </Element>
     </Element>
   `,
