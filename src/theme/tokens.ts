@@ -124,10 +124,10 @@ export const duracao = {
 } as const
 
 /**
- * Escalas (só `scale`, a partir do centro). Cartão: `press` com o OK apertado. Botões (item da
- * coluna, aba, ação do menu, Voltar): `foco` em foco e `pressBotao` com o OK apertado, abaixo
- * de 1 para o aperto aparecer como encolher (de 1,08 a 0,88).
+ * Escala com o OK apertado (só `scale`, a partir do centro). Foco, repouso e ativo têm o mesmo
+ * tamanho (1,0): só o aperto muda. Cartão: `press`. Botões (item da coluna, aba, ação do menu,
+ * Voltar): `pressBotao`, 6% menor.
  */
-export const escala = { press: 0.96, foco: 1.08, pressBotao: 0.88 } as const
+export const escala = { press: 0.96, pressBotao: 0.94 } as const
 
 export default { cor, fonte, tipo, geo, duracao, escala }
