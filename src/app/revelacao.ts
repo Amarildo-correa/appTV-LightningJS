@@ -10,11 +10,10 @@
  * com `!$revelada` e o conteúdo com `$revelada`. A página chama `esperarGrupo` com o nome
  * de todas as partes e repassa `liberada` a elas.
  *
- * O grupo se libera quando todas avisam ou no `prazo` (tokens `duracao.prazoMoldura`), o
- * que vier antes: depois do prazo, quem ainda falta aparece sozinho, quando ficar pronto.
- * Um SVG que não carrega não segura a moldura inteira.
+ * O grupo se libera quando todas avisam, ou antes, quando a página chama a função que
+ * `esperarGrupo` devolve (a página usa um prazo contado da chegada dos dados): quem ainda
+ * falta aparece sozinho, quando ficar pronto. Um SVG que não carrega não segura a tela.
  */
-type Timer = ReturnType<typeof setTimeout>
 
 /** Nome no grupo de cada item da coluna (ItemNavegacao e a lista de pages/Inicio.ts). */
 export const parteNav = (id: string): string => 'nav:' + id
@@ -23,16 +22,17 @@ const PARTE_PRONTA = 'revelacao:parte'
 
 export interface PaginaGrupo {
   $listen(evento: string, fn: (dado: unknown) => void): void
-  $setTimeout(fn: () => void, ms: number): Timer
 }
 
-/** Escuta as `partes` e chama `liberar` uma vez: todas prontas ou `prazo` esgotado. */
+/**
+ * Escuta as `partes` e chama `liberar` uma vez, quando todas estão prontas. Devolve a função
+ * que libera na hora, sem esperar quem falta.
+ */
 export function esperarGrupo(
   pagina: PaginaGrupo,
   partes: readonly string[],
-  prazo: number,
   liberar: () => void
-): void {
+): () => void {
   const faltam: Record<string, boolean> = {}
   let quantas = partes.length
   let liberado = false
@@ -47,7 +47,7 @@ export function esperarGrupo(
     faltam[parte] = false
     if (--quantas === 0) abrir()
   })
-  pagina.$setTimeout(abrir, prazo)
+  return abrir
 }
 
 interface Parte {
