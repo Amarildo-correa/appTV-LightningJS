@@ -22,3 +22,16 @@ export const transicaoPress = (pressionado: boolean, botao = false) => ({
   duration: duracaoPress(pressionado),
   easing: 'ease-out',
 })
+
+/**
+ * Pedaço comum de todo botão (ItemNavegacao, Aba, e a prop da Linha): a prop `pressionado` e a
+ * transição de escala do botão. Espalhe nas opções do componente e use no template:
+ * `<Element :scale.transition="$transicao">`. Botão novo: só isso, sem copiar a regra.
+ */
+export const propsPress = { pressionado: false }
+
+export const computedPress = {
+  transicao(this: { pressionado: boolean }) {
+    return transicaoPress(this.pressionado, true)
+  },
+}

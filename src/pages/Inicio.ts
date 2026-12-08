@@ -21,6 +21,7 @@ import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
 import { carregarMaterias } from '../services/agenciaBrasil.ts'
 import { registrarVoltar } from '../app/ponte.ts'
 import { reduzido } from '../app/movimento.ts'
+import { apertarOk, cancelarOk, type OpcoesOk } from '../app/okPress.ts'
 import { transicaoPress } from '../components/comum/press.ts'
 import { duracao, geo } from '../theme/tokens.ts'
 
@@ -46,17 +47,6 @@ let timerRecado: ReturnType<typeof setTimeout> | 0 = 0
 let ultimoPasso = 0
 /** Quando a tecla começou a ser segurada (o primeiro keydown, sem `repeat`). */
 let inicioSegurar = 0
-
-/**
- * OK (docs/teclas-youtube-tv.md §3): em qualquer zona a ação vale no keyup. No cartão,
- * segurado por `duracao.segurarOk`, abre o menu de contexto e o keyup não faz nada.
- * 0 = sem timer.
- */
-let timerOk: ReturnType<typeof setTimeout> | 0 = 0
-/** O long press disparou e o OK ainda não foi solto: as repetições dele são descartadas. */
-let okConsumido = false
-/** Houve keydown do OK (sem repetição) e o keyup ainda não chegou. */
-let okArmado = false
 
 /**
  * Tela inicial (docs/spec.md §2–§6). O foco do Blits fica sempre aqui: a página trata as
@@ -99,13 +89,24 @@ export default Blits.Component('Inicio', {
         <Element w="1704" h="1080" clipping="true">
           <Element
             :show="$cartaoEmFoco"
-            y="150"
-            w="760"
-            h="549"
+            y="$$theme.get('geo.focoY')"
+            w="$$theme.get('moldura.w')"
+            h="$$theme.get('moldura.h')"
             :scale.transition="$transicaoCartao"
           >
-            <Element y="157" w="760" h="392" color="$$theme.get('cor.foco')">
-              <Element x="6" y="6" w="748" h="380" color="$$theme.get('cor.fundo')" />
+            <Element
+              y="$$theme.get('moldura.y')"
+              w="$$theme.get('moldura.w')"
+              h="$$theme.get('moldura.alturaQuadro')"
+              color="$$theme.get('cor.foco')"
+            >
+              <Element
+                x="$$theme.get('moldura.borda')"
+                y="$$theme.get('moldura.borda')"
+                w="$$theme.get('moldura.miolo.w')"
+                h="$$theme.get('moldura.miolo.h')"
+                color="$$theme.get('cor.fundo')"
+              />
             </Element>
           </Element>
           <Element
@@ -129,15 +130,36 @@ export default Blits.Component('Inicio', {
           </Element>
           <Element
             :show="$cartaoEmFoco"
-            y="150"
-            w="760"
-            h="549"
+            y="$$theme.get('geo.focoY')"
+            w="$$theme.get('moldura.w')"
+            h="$$theme.get('moldura.h')"
             :scale.transition="$transicaoCartao"
           >
-            <Element y="157" w="760" h="6" color="$$theme.get('cor.foco')" />
-            <Element y="543" w="760" h="6" color="$$theme.get('cor.foco')" />
-            <Element y="163" w="6" h="380" color="$$theme.get('cor.foco')" />
-            <Element x="754" y="163" w="6" h="380" color="$$theme.get('cor.foco')" />
+            <Element
+              y="$$theme.get('moldura.y')"
+              w="$$theme.get('moldura.w')"
+              h="$$theme.get('moldura.borda')"
+              color="$$theme.get('cor.foco')"
+            />
+            <Element
+              y="$$theme.get('moldura.baseY')"
+              w="$$theme.get('moldura.w')"
+              h="$$theme.get('moldura.borda')"
+              color="$$theme.get('cor.foco')"
+            />
+            <Element
+              y="$$theme.get('moldura.lateralY')"
+              w="$$theme.get('moldura.borda')"
+              h="$$theme.get('moldura.lateralH')"
+              color="$$theme.get('cor.foco')"
+            />
+            <Element
+              x="$$theme.get('moldura.direitaX')"
+              y="$$theme.get('moldura.lateralY')"
+              w="$$theme.get('moldura.borda')"
+              h="$$theme.get('moldura.lateralH')"
+              color="$$theme.get('cor.foco')"
+            />
             <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" :pisca="$piscaTitulo" />
           </Element>
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
@@ -319,7 +341,7 @@ export default Blits.Component('Inicio', {
      */
     tecla(tecla: Tecla, e?: KeyboardEvent) {
       // Outra tecla com o OK apertado muda o foco: o aperto é descartado, sem ação no keyup.
-      if (tecla !== 'enter' && tecla !== 'segurar' && okArmado) this.cancelarOk()
+      if (tecla !== 'enter' && tecla !== 'segurar') cancelarOk(this)
       const segurando = !!(e && e.repeat === true)
       const agora = Date.now()
       if (!segurando) inicioSegurar = agora
@@ -472,51 +494,19 @@ export default Blits.Component('Inicio', {
     },
 
     /**
-     * OK apertado: só liga `okApertado` (o retorno visual) e, no cartão, arma o long press.
-     * A ação roda no keyup (`soltarOk`), em qualquer zona. Repetições não reiniciam nada.
+     * OK (docs/teclas-youtube-tv.md §3), pelo núcleo de app/okPress.ts: em qualquer zona a ação
+     * vale no keyup; no cartão, segurado por `duracao.segurarOk`, abre o menu de contexto e o
+     * keyup não faz nada.
      */
-    apertarOk(e?: KeyboardEvent) {
-      const soltarOk = () => this.soltarOk()
-      if (e && e.repeat === true) return soltarOk
-      okConsumido = false
-      if (this.estado !== 'pronto') return soltarOk
-      okArmado = true
-      this.okApertado = true
-      if (this.zona === 'cartoes') {
-        if (timerOk) this.$clearTimeout(timerOk)
-        timerOk = this.$setTimeout(() => {
-          timerOk = 0
-          okConsumido = true
-          // O menu abre: o cartão volta a 1,0.
-          this.okApertado = false
-          this.tecla('segurar')
-        }, duracao.segurarOk)
-      }
-      return soltarOk
-    },
-
-    /** keyup do OK: roda a ação (no cartão, só se o long press não abriu o menu antes). */
-    soltarOk() {
-      const consumido = okConsumido
-      const armado = okArmado
-      okConsumido = false
-      okArmado = false
-      if (this.okApertado) this.okApertado = false
-      if (timerOk) {
-        this.$clearTimeout(timerOk)
-        timerOk = 0
-      }
-      if (!armado || consumido) return
-      this.tecla('enter')
-    },
-
-    /** Descarta o OK apertado (o foco mudou com a tecla segurada). */
-    cancelarOk() {
-      okArmado = false
-      if (this.okApertado) this.okApertado = false
-      if (timerOk) {
-        this.$clearTimeout(timerOk)
-        timerOk = 0
+    opcoesOk(): OpcoesOk {
+      return {
+        pronto: () => this.estado === 'pronto',
+        agir: () => this.tecla('enter'),
+        longo: {
+          ms: duracao.segurarOk,
+          quando: () => this.zona === 'cartoes',
+          agir: () => this.tecla('segurar'),
+        },
       }
     },
   },
@@ -534,7 +524,7 @@ export default Blits.Component('Inicio', {
       return this.tecla('down', e)
     },
     enter(e) {
-      return this.apertarOk(e)
+      return apertarOk(this, this.opcoesOk(), e)
     },
     back(e) {
       return this.tecla('back', e)

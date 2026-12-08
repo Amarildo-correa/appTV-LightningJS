@@ -120,7 +120,7 @@ export default Blits.Component('Materia', {
   },
   input: {
     enter(e) {
-      return apertarOk(this, () => this.voltar(), e)
+      return apertarOk(this, { agir: () => this.voltar() }, e)
     },
     back() {
       this.voltar()

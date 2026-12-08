@@ -104,6 +104,23 @@ export const geo = {
   empurraPalco: RAIL_ABERTA - RAIL,
 } as const
 
+/**
+ * Moldura de foco e anel do cartão, derivados de `geo` (nada de número solto nos templates):
+ * `w`×`h` é a caixa do cartão (o grupo que escala no press); `y` o topo do quadro dentro dela.
+ */
+export const moldura = {
+  w: geo.cartao,
+  h: geo.alturaCartao,
+  y: geo.faixaTexto,
+  alturaQuadro: geo.moldura,
+  borda: geo.bordaFoco,
+  miolo: { w: geo.cartao - 2 * geo.bordaFoco, h: geo.moldura - 2 * geo.bordaFoco },
+  baseY: geo.faixaTexto + geo.moldura - geo.bordaFoco,
+  lateralY: geo.faixaTexto + geo.bordaFoco,
+  lateralH: geo.moldura - 2 * geo.bordaFoco,
+  direitaX: geo.cartao - geo.bordaFoco,
+} as const
+
 export const duracao = {
   coluna: 280, // abrir/fechar a coluna e a piscada de troca de conteúdo (--duracao)
   pisca: 150, // sublinhado do título apagado ao trocar de cartão
@@ -130,4 +147,4 @@ export const duracao = {
  */
 export const escala = { press: 0.96, pressBotao: 0.94 } as const
 
-export default { cor, fonte, tipo, geo, duracao, escala }
+export default { cor, fonte, tipo, geo, moldura, duracao, escala }

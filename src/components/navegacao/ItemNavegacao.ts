@@ -9,7 +9,7 @@ import Blits from '@lightningjs/blits'
 import type { Destino } from '../../domain/tipos.ts'
 
 import Traco from '../comum/Traco.ts'
-import { transicaoPress } from '../comum/press.ts'
+import { computedPress, propsPress } from '../comum/press.ts'
 import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
@@ -75,8 +75,8 @@ export default Blits.Component('ItemNavegacao', {
     aberta: false,
     /** duração do abrir/fechar, em ms (0 com movimento reduzido) */
     duracao: 280,
-    /** OK apertado neste item (só o item em foco): encolhe um pouco */
-    pressionado: false,
+    /** `pressionado`: OK apertado neste item (só o item em foco), ver comum/press.ts */
+    ...propsPress,
   },
   state() {
     return {
@@ -97,9 +97,7 @@ export default Blits.Component('ItemNavegacao', {
     solido() {
       return this.ativo || this.focado
     },
-    transicao() {
-      return transicaoPress(this.pressionado, true)
-    },
+    ...computedPress,
     corItem() {
       return corDoEstado(this.focado, this.ativo || this.aberta)
     },

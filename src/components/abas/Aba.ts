@@ -7,7 +7,7 @@
 import Blits from '@lightningjs/blits'
 
 import Traco from '../comum/Traco.ts'
-import { transicaoPress } from '../comum/press.ts'
+import { computedPress, propsPress } from '../comum/press.ts'
 import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
@@ -41,8 +41,8 @@ export default Blits.Component('Aba', {
     focada: false,
     /** foco na zona das abas: todas sobem para `tinta` */
     zona: false,
-    /** OK apertado nesta aba (só a aba em foco): encolhe um pouco */
-    pressionado: false,
+    /** `pressionado`: OK apertado nesta aba (só a aba em foco), ver comum/press.ts */
+    ...propsPress,
   },
   state() {
     return {
@@ -50,9 +50,7 @@ export default Blits.Component('Aba', {
     }
   },
   computed: {
-    transicao() {
-      return transicaoPress(this.pressionado, true)
-    },
+    ...computedPress,
     corAba() {
       return corDoEstado(this.focada, this.selecionada || this.zona)
     },
