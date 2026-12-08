@@ -30,6 +30,7 @@ import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
 import { carregarMaterias } from '../services/agenciaBrasil.ts'
 import { registrarVoltar } from '../app/ponte.ts'
 import { reduzido } from '../app/movimento.ts'
+import { esqueletoHtmlAberto, tirarEsqueletoHtml } from '../app/esqueletoHtml.ts'
 import { apertarOk, cancelarOk, type OpcoesOk } from '../app/okPress.ts'
 import { transicaoPress } from '../components/comum/press.ts'
 import { duracao, geo } from '../theme/tokens.ts'
@@ -226,8 +227,11 @@ export default Blits.Component('Inicio', {
   `,
   state() {
     return {
-      /** carregando | esqueleto | pronto | erro */
-      estado: 'carregando',
+      /**
+       * carregando | esqueleto | pronto | erro. Começa em `esqueleto` se o do HTML já estava
+       * na tela: a troca continua com os cartões no lugar, sem sumir pelos 300 ms de atraso.
+       */
+      estado: esqueletoHtmlAberto ? 'esqueleto' : 'carregando',
       motivo: '',
       // Estado do foco (mesmos campos de EstadoFoco; os índices ficam em cada linha).
       zona: inicial.zona,
@@ -327,6 +331,7 @@ export default Blits.Component('Inicio', {
     ready() {
       // Acesso ao estado pelos testes no navegador: no dev, ou no build com ?teste=1.
       if (import.meta.env.DEV || /[?&]teste=1/.test(location.search)) window.__inicio = this
+      tirarEsqueletoHtml()
       // Esqueleto só se a rede demorar mais que 300 ms (evita piscar).
       this.$setTimeout(() => {
         if (this.estado === 'carregando') this.estado = 'esqueleto'

@@ -2,6 +2,7 @@ import Blits from '@lightningjs/blits'
 
 import ItemNavegacao from '../components/navegacao/ItemNavegacao.ts'
 import { apertarOk } from '../app/okPress.ts'
+import { tirarEsqueletoHtml } from '../app/esqueletoHtml.ts'
 import { avisarMateriaAberta, registrarVoltar } from '../app/ponte.ts'
 import { buscarMateria } from '../services/agenciaBrasil.ts'
 import { cor, fonte } from '../theme/tokens.ts'
@@ -84,6 +85,7 @@ export default Blits.Component('Materia', {
   },
   hooks: {
     ready() {
+      tirarEsqueletoHtml()
       registrarVoltar(() => this.voltar())
       buscarMateria(this.id)
         .then((m) => {
