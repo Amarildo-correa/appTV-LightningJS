@@ -64,14 +64,31 @@ export const linhaDeBase = (tamanho: number, alturaLinha: number): number => {
 }
 
 /**
- * Esqueletos dos botões da coluna e das abas: retângulos estáticos em `cor.neutro`, com
- * medidas fixas (não seguem a UI real; se a UI mudar, ajustar aqui à parte).
- * Coluna: um quadrado no lugar do ícone de cada item. Abas: `quantidade` barras iguais,
- * a cada `passo`, a partir de `x`.
+ * Esqueletos da coluna, das abas e dos cartões: retângulos estáticos em `cor.neutro`.
+ * Coluna e abas têm medidas fixas (não seguem a UI real; se a UI mudar, ajustar aqui à
+ * parte); os cartões copiam as medidas dos reais. Coluna: um quadrado no lugar do ícone
+ * de cada item. Abas: `quantidade` barras iguais, a cada `passo`, a partir de `x`.
  */
 export const esqueleto = {
   nav: { x: 17, y: 15, lado: 42 },
   aba: { x: 244, y: 17, w: 160, h: 22, passo: 220, quantidade: 7 },
+  /**
+   * Cartões do Início (components/conteudo/Esqueleto.ts): `linhas` × `colunas`, a cada
+   * `passoX`/`passoY`. A 2ª barra do título usa uma fração de `larguraTexto` por cartão.
+   */
+  cartao: {
+    linhas: 2,
+    colunas: 3,
+    passoX: 800,
+    passoY: 629,
+    x: 12,
+    titulo: { y: 11.75, w: 699, h: 29 },
+    titulo2: { y: 64.25, h: 29 },
+    apoio: { y: 119, w: 221, h: 20 },
+    foto: { y: 169, w: 736, h: 368 },
+    larguraTexto: 736,
+    segundaBarra: [0.62, 0.55, 0.7, 0.68, 0.58, 0.64],
+  },
 } as const
 
 /**
