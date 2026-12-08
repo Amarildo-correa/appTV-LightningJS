@@ -105,7 +105,7 @@ export default Blits.Component('Inicio', {
           :duracao="$durNav"
           :duracaoColuna="$durColuna"
           :pressionado="$okApertado && $zona === 'abas'"
-          :liberada="$molduraLiberada"
+          :liberada="$telaLiberada"
         />
         <Element w="1704" h="1080" clipping="true">
           <Element
@@ -219,7 +219,7 @@ export default Blits.Component('Inicio', {
         :aberta="$aberta"
         :pressionado="$okApertado && $zona === 'nav'"
         :duracao="$durColuna"
-        :liberada="$molduraLiberada"
+        :liberada="$telaLiberada"
       />
       <MenuContexto
         :aberto="$zona === 'contexto'"
@@ -278,6 +278,13 @@ export default Blits.Component('Inicio', {
   },
   computed: {
     /** há um cartão em foco à vista (mesma condição da moldura de foco) */
+    /**
+     * Revelação única da tela: coluna e abas saem do esqueleto junto com os cartões, quando
+     * os dados chegam (ou dá erro, para a coluna levar a outro destino). A foto não entra.
+     */
+    telaLiberada() {
+      return this.molduraLiberada && (this.estado === 'pronto' || this.estado === 'erro')
+    },
     cartaoEmFoco() {
       const naTela = this.noInicio && this.zona === 'cartoes'
       return naTela && this.estado === 'pronto'

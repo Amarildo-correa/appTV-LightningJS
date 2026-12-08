@@ -1,8 +1,9 @@
 /**
  * Revelação em grupo da moldura do Início (logo, itens da coluna e trilho de abas): as
  * partes trocam o esqueleto pelo conteúdo no mesmo quadro, sem o efeito pipoca de cada uma
- * aparecer quando o próprio recurso (SVG, fonte) chega. Os cartões não entram: dependem da
- * rede e têm a própria regra (estado `esqueleto` em pages/Inicio.ts).
+ * aparecer quando o próprio recurso (SVG, fonte) chega. A página ainda segura a liberação
+ * até os dados dos cartões chegarem (`telaLiberada` em pages/Inicio.ts): a tela inteira sai
+ * do esqueleto de uma vez.
  *
  * Cada parte tem um computed `pronta` (o próprio recurso chegou, ou falhou) e espalha
  * `propsRevelacao`, `computedRevelacao` e `watchRevelacao`; no template, mostra o esqueleto
