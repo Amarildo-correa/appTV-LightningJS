@@ -7,6 +7,7 @@
 import Blits from '@lightningjs/blits'
 
 import Traco from '../comum/Traco.ts'
+import { transicaoPress } from '../comum/press.ts'
 import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
@@ -16,16 +17,18 @@ import { corDoEstado } from '../../theme/tokens.ts'
 export default Blits.Component('Aba', {
   template: `
     <Element h="56">
-      <Text
-        :content="$rotulo"
-        font="$$theme.get('fonte.semi')"
-        size="30"
-        lineheight="56"
-        x="28"
-        :color="$corAba"
-        @loaded="$medir"
-      />
-      <Traco x="28" estilo="aba" :largura="$largura" :focado="$focada" :ativo="$selecionada" />
+      <Element :w="$largura + 56" h="56" :scale.transition="$transicao">
+        <Text
+          :content="$rotulo"
+          font="$$theme.get('fonte.semi')"
+          size="30"
+          lineheight="56"
+          x="28"
+          :color="$corAba"
+          @loaded="$medir"
+        />
+        <Traco x="28" estilo="aba" :largura="$largura" :focado="$focada" :ativo="$selecionada" />
+      </Element>
     </Element>
   `,
   components: {
@@ -38,6 +41,8 @@ export default Blits.Component('Aba', {
     focada: false,
     /** foco na zona das abas: todas sobem para `tinta` */
     zona: false,
+    /** OK apertado nesta aba (só a aba em foco): encolhe um pouco */
+    pressionado: false,
   },
   state() {
     return {
@@ -45,6 +50,9 @@ export default Blits.Component('Aba', {
     }
   },
   computed: {
+    transicao() {
+      return transicaoPress(this.pressionado)
+    },
     corAba() {
       return corDoEstado(this.focada, this.selecionada || this.zona)
     },

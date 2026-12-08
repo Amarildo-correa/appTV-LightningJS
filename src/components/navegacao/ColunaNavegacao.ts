@@ -43,6 +43,7 @@ export default Blits.Component('ColunaNavegacao', {
         :ativo="$n.indice === $ativo"
         :focado="$aberta && $n.indice === $ativo"
         :aberta="$aberta"
+        :pressionado="$pressionado && $aberta && $n.indice === $ativo"
         :duracao="$duracao"
       />
     </Element>
@@ -52,6 +53,8 @@ export default Blits.Component('ColunaNavegacao', {
     ativo: 0,
     /** coluna aberta = foco na coluna */
     aberta: false,
+    /** OK apertado com o foco na coluna */
+    pressionado: false,
     duracao: 280,
   },
   state() {

@@ -54,6 +54,7 @@ export default Blits.Component('MenuContexto', {
           item="$acao"
           :focado="$aberto && $index === $ativo"
           :aberta="true"
+          :pressionado="$pressionado && $aberto && $index === $ativo"
           :duracao="0"
         />
       </Element>
@@ -65,6 +66,8 @@ export default Blits.Component('MenuContexto', {
     ativo: 0,
     /** título do cartão de onde o menu foi aberto */
     titulo: '',
+    /** OK apertado com o foco no menu */
+    pressionado: false,
     /** entrada e saída do painel, em ms (0 com movimento reduzido) */
     duracao: 280,
   },

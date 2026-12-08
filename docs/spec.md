@@ -7,7 +7,8 @@ O comportamento é o da maquete: [disposable-base/docs/spec.md](../disposable-ba
 - Tela inicial: coluna de navegação, abas de editoria e trilhos de matérias (RSS da Agência Brasil).
 - Navegação por direcional, OK e Voltar (mapa de teclas do §3 da spec original, conferido por script), mais o botão ☰ e o OK segurado (abaixo).
 - Teclas no padrão do YouTube na TV ([teclas-youtube-tv.md](teclas-youtube-tv.md)):
-  - **OK no cartão:** o clique curto vale ao soltar a tecla. Segurado por 500 ms, abre o menu de contexto do cartão (Ler, Salvar, Ocultar), e soltar depois não abre a matéria. Fora dos cartões, o OK age ao apertar.
+  - **OK:** em qualquer zona a ação vale ao soltar a tecla; ao apertar, o item em foco encolhe um pouco (escala 0,96, ver design-system). No cartão, segurado por 500 ms, abre o menu de contexto (Ler, Salvar, Ocultar), e soltar depois não abre a matéria. Outra tecla com o OK apertado descarta o aperto.
+  - **OK nas abas e na coluna:** OK numa aba leva ao 1º cartão da aba (a seleção não muda; sem linhas, nada acontece). OK no Início da coluna fecha a coluna e vai ao 1º cartão; nos outros destinos mostra o recado "fora desta prévia".
   - **Menu de contexto:** ↑/↓ escolhem, OK executa e fecha (Ler abre a matéria; Salvar e Ocultar mostram o recado "ação fora desta prévia"), Voltar e ← fecham. O foco volta ao mesmo cartão.
   - **Tecla segurada:** um passo a cada 200 ms (cartões e abas) ou 300 ms (linhas), com deslize contínuo; depois de 2 s, velocidade constante (curva linear). Soltar não anda um passo a mais.
   - **☰ (ContextMenu, keyCode 93; no Android, `KEYCODE_MENU` pela ponte):** abre a coluna de navegação de qualquer zona; com a coluna aberta no Início, fecha e volta à zona anterior.

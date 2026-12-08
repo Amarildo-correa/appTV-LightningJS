@@ -9,6 +9,7 @@ import Blits from '@lightningjs/blits'
 import type { Destino } from '../../domain/tipos.ts'
 
 import Traco from '../comum/Traco.ts'
+import { transicaoPress } from '../comum/press.ts'
 import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
@@ -22,42 +23,44 @@ import { corDoEstado } from '../../theme/tokens.ts'
 export default Blits.Component('ItemNavegacao', {
   template: `
     <Element w="320" h="72">
-      <Element
-        :src="'icons/' + $item.icone + '.svg'"
-        x="17"
-        y="15"
-        w="42"
-        h="42"
-        :alpha="$solido ? 0 : 1"
-        :color="$corItem"
-      />
-      <Element
-        :src="$srcSolido"
-        x="17"
-        y="15"
-        w="42"
-        h="42"
-        :alpha="$solido ? 1 : 0"
-        :color="$corItem"
-      />
-      <Text
-        :content="$item.rotulo"
-        font="$$theme.get('fonte.semi')"
-        size="30"
-        lineheight="72"
-        x="80"
-        :color="$corItem"
-        :alpha.transition="{value: $alphaRotulo, duration: $duracao}"
-        @loaded="$medir"
-      />
-      <Traco
-        x="20"
-        estilo="nav"
-        :largura="$aberta ? 60 + $larguraRotulo : 36"
-        :duracao="$duracao"
-        :focado="$focado"
-        :ativo="$ativo"
-      />
+      <Element w="320" h="72" :scale.transition="$transicao">
+        <Element
+          :src="'icons/' + $item.icone + '.svg'"
+          x="17"
+          y="15"
+          w="42"
+          h="42"
+          :alpha="$solido ? 0 : 1"
+          :color="$corItem"
+        />
+        <Element
+          :src="$srcSolido"
+          x="17"
+          y="15"
+          w="42"
+          h="42"
+          :alpha="$solido ? 1 : 0"
+          :color="$corItem"
+        />
+        <Text
+          :content="$item.rotulo"
+          font="$$theme.get('fonte.semi')"
+          size="30"
+          lineheight="72"
+          x="80"
+          :color="$corItem"
+          :alpha.transition="{value: $alphaRotulo, duration: $duracao}"
+          @loaded="$medir"
+        />
+        <Traco
+          x="20"
+          estilo="nav"
+          :largura="$aberta ? 60 + $larguraRotulo : 36"
+          :duracao="$duracao"
+          :focado="$focado"
+          :ativo="$ativo"
+        />
+      </Element>
     </Element>
   `,
   components: {
@@ -72,6 +75,8 @@ export default Blits.Component('ItemNavegacao', {
     aberta: false,
     /** duração do abrir/fechar, em ms (0 com movimento reduzido) */
     duracao: 280,
+    /** OK apertado neste item (só o item em foco): encolhe um pouco */
+    pressionado: false,
   },
   state() {
     return {
@@ -91,6 +96,9 @@ export default Blits.Component('ItemNavegacao', {
     },
     solido() {
       return this.ativo || this.focado
+    },
+    transicao() {
+      return transicaoPress(this.pressionado)
     },
     corItem() {
       return corDoEstado(this.focado, this.ativo || this.aberta)

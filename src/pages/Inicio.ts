@@ -20,19 +20,9 @@ import { materiasPorAba, montarLinhas, paraCartao } from '../domain/materias.ts'
 import { estadoInicial, proximoFoco } from '../domain/navegacao.ts'
 import { carregarMaterias } from '../services/agenciaBrasil.ts'
 import { registrarVoltar } from '../app/ponte.ts'
+import { reduzido } from '../app/movimento.ts'
+import { transicaoPress } from '../components/comum/press.ts'
 import { duracao, geo } from '../theme/tokens.ts'
-
-/**
- * `prefers-reduced-motion`: desliga as transições e as piscadas. O Chrome 52 não conhece
- * essa media query (devolve false), por isso a leitura é protegida.
- */
-const reduzido = (() => {
-  try {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  } catch {
-    return false
-  }
-})()
 
 /** Narrador (leitura em voz alta) só com `?narrador=1`. */
 const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(location.search)
@@ -58,12 +48,15 @@ let ultimoPasso = 0
 let inicioSegurar = 0
 
 /**
- * OK num cartão (docs/teclas-youtube-tv.md §3): o clique vale no keyup; segurado por
- * `duracao.segurarOk`, abre o menu de contexto e o keyup não faz nada. 0 = sem timer.
+ * OK (docs/teclas-youtube-tv.md §3): em qualquer zona a ação vale no keyup. No cartão,
+ * segurado por `duracao.segurarOk`, abre o menu de contexto e o keyup não faz nada.
+ * 0 = sem timer.
  */
 let timerOk: ReturnType<typeof setTimeout> | 0 = 0
 /** O long press disparou e o OK ainda não foi solto: as repetições dele são descartadas. */
 let okConsumido = false
+/** Houve keydown do OK (sem repetição) e o keyup ainda não chegou. */
+let okArmado = false
 
 /**
  * Tela inicial (docs/spec.md §2–§6). O foco do Blits fica sempre aqui: a página trata as
@@ -73,6 +66,8 @@ let okConsumido = false
  * A moldura de foco é uma só, fixa onde fica o cartão em foco (y = 150 + 157) e atrás
  * das linhas: a foto cobre o miolo e sobram a borda de 6 px e o respiro. O anel de 6 px é
  * redesenhado por cima das linhas (quatro barras), para a foto em movimento não passar sobre ele.
+ * Moldura, anel e sublinhado ficam em dois grupos (atrás e na frente das linhas) com o tamanho
+ * do cartão, que escalam junto com ele no press do OK (`transicaoCartao`).
  */
 export default Blits.Component('Inicio', {
   components: {
@@ -99,16 +94,19 @@ export default Blits.Component('Inicio', {
           :aberta="$aberta"
           :duracao="$durNav"
           :duracaoColuna="$durColuna"
+          :pressionado="$okApertado && $zona === 'abas'"
         />
         <Element w="1704" h="1080" clipping="true">
           <Element
             :show="$cartaoEmFoco"
-            y="307"
+            y="150"
             w="760"
-            h="392"
-            color="$$theme.get('cor.foco')"
+            h="549"
+            :scale.transition="$transicaoCartao"
           >
-            <Element x="6" y="6" w="748" h="380" color="$$theme.get('cor.fundo')" />
+            <Element y="157" w="760" h="392" color="$$theme.get('cor.foco')">
+              <Element x="6" y="6" w="748" h="380" color="$$theme.get('cor.fundo')" />
+            </Element>
           </Element>
           <Element
             :y.transition="{value: 150 - $linhaAtiva * 629, duration: $durLinhas, easing: $curva}"
@@ -126,15 +124,22 @@ export default Blits.Component('Inicio', {
               :duracao="$durNav"
               :curva="$curva"
               :enxuta="$segurando"
+              :pressionado="$okApertado && $zona === 'cartoes' && $index === $linhaAtiva"
             />
           </Element>
-          <Element :show="$cartaoEmFoco" y="307">
-            <Element w="760" h="6" color="$$theme.get('cor.foco')" />
-            <Element y="386" w="760" h="6" color="$$theme.get('cor.foco')" />
-            <Element y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
-            <Element x="754" y="6" w="6" h="380" color="$$theme.get('cor.foco')" />
+          <Element
+            :show="$cartaoEmFoco"
+            y="150"
+            w="760"
+            h="549"
+            :scale.transition="$transicaoCartao"
+          >
+            <Element y="157" w="760" h="6" color="$$theme.get('cor.foco')" />
+            <Element y="543" w="760" h="6" color="$$theme.get('cor.foco')" />
+            <Element y="163" w="6" h="380" color="$$theme.get('cor.foco')" />
+            <Element x="754" y="163" w="6" h="380" color="$$theme.get('cor.foco')" />
+            <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" :pisca="$piscaTitulo" />
           </Element>
-          <SublinhadoTitulo :titulo="$tituloAtivo" :ativo="$cartaoEmFoco" :pisca="$piscaTitulo" />
           <Esqueleto :show="$noInicio && $estado === 'esqueleto'" y="150" />
           <Text
             :show="$noInicio && $estado === 'erro'"
@@ -157,11 +162,17 @@ export default Blits.Component('Inicio', {
         :alpha="$noInicio ? 1 : 0"
         :x.transition="{value: $aberta ? 480 : 0, duration: $durColuna}"
       />
-      <ColunaNavegacao :ativo="$navIndice" :aberta="$aberta" :duracao="$durColuna" />
+      <ColunaNavegacao
+        :ativo="$navIndice"
+        :aberta="$aberta"
+        :pressionado="$okApertado && $zona === 'nav'"
+        :duracao="$durColuna"
+      />
       <MenuContexto
         :aberto="$zona === 'contexto'"
         :ativo="$acaoIndice"
         :titulo="$tituloAtivo"
+        :pressionado="$okApertado && $zona === 'contexto'"
         :duracao="$durColuna"
       />
       <Recado :texto="$recado" :visivel="$recadoVisivel" :duracao="$durRecado" />
@@ -199,6 +210,8 @@ export default Blits.Component('Inicio', {
       durPiscaPalco: 0,
       recado: '',
       recadoVisivel: false,
+      /** OK apertado (entre o keydown e o keyup, sem as repetições): o item em foco encolhe */
+      okApertado: false,
     }
   },
   computed: {
@@ -220,6 +233,10 @@ export default Blits.Component('Inicio', {
      */
     alphaTrilhos() {
       return this.noInicio ? this.alphaLinhas : 0
+    },
+    /** Escala do cartão em foco com o OK apertado: moldura, anel e sublinhado junto com o cartão. */
+    transicaoCartao() {
+      return transicaoPress(this.okApertado && this.zona === 'cartoes')
     },
     aberta() {
       return this.zona === 'nav'
@@ -301,6 +318,8 @@ export default Blits.Component('Inicio', {
      * Aplica uma tecla: pede o próximo estado à máquina de foco e copia o resultado.
      */
     tecla(tecla: Tecla, e?: KeyboardEvent) {
+      // Outra tecla com o OK apertado muda o foco: o aperto é descartado, sem ação no keyup.
+      if (tecla !== 'enter' && tecla !== 'segurar' && okArmado) this.cancelarOk()
       const segurando = !!(e && e.repeat === true)
       const agora = Date.now()
       if (!segurando) inicioSegurar = agora
@@ -453,37 +472,52 @@ export default Blits.Component('Inicio', {
     },
 
     /**
-     * OK no cartão: arma o long press. Fora dos cartões (coluna, abas, menu de contexto) o
-     * OK age no keydown, como as setas: só quem tem ação longa espera o keyup.
+     * OK apertado: só liga `okApertado` (o retorno visual) e, no cartão, arma o long press.
+     * A ação roda no keyup (`soltarOk`), em qualquer zona. Repetições não reiniciam nada.
      */
     apertarOk(e?: KeyboardEvent) {
-      const repete = !!(e && e.repeat === true)
       const soltarOk = () => this.soltarOk()
-      // Depois do long press, as repetições do mesmo OK não chegam ao menu (fechariam o
-      // menu na hora); só um novo aperto conta.
-      if (okConsumido) {
-        if (repete) return soltarOk
-        okConsumido = false
+      if (e && e.repeat === true) return soltarOk
+      okConsumido = false
+      if (this.estado !== 'pronto') return soltarOk
+      okArmado = true
+      this.okApertado = true
+      if (this.zona === 'cartoes') {
+        if (timerOk) this.$clearTimeout(timerOk)
+        timerOk = this.$setTimeout(() => {
+          timerOk = 0
+          okConsumido = true
+          // O menu abre: o cartão volta a 1,0.
+          this.okApertado = false
+          this.tecla('segurar')
+        }, duracao.segurarOk)
       }
-      if (this.zona !== 'cartoes' || this.estado !== 'pronto') return this.tecla('enter', e)
-      // Repetições do OK segurado: ignoradas, o timer já corre.
-      if (repete) return soltarOk
-      if (timerOk) this.$clearTimeout(timerOk)
-      timerOk = this.$setTimeout(() => {
-        timerOk = 0
-        okConsumido = true
-        this.tecla('segurar')
-      }, duracao.segurarOk)
       return soltarOk
     },
 
-    /** keyup do OK no cartão: antes dos 500 ms é o clique curto (abre a matéria). */
+    /** keyup do OK: roda a ação (no cartão, só se o long press não abriu o menu antes). */
     soltarOk() {
+      const consumido = okConsumido
+      const armado = okArmado
       okConsumido = false
-      if (!timerOk) return // o long press já abriu o menu: o keyup não faz nada
-      this.$clearTimeout(timerOk)
-      timerOk = 0
+      okArmado = false
+      if (this.okApertado) this.okApertado = false
+      if (timerOk) {
+        this.$clearTimeout(timerOk)
+        timerOk = 0
+      }
+      if (!armado || consumido) return
       this.tecla('enter')
+    },
+
+    /** Descarta o OK apertado (o foco mudou com a tecla segurada). */
+    cancelarOk() {
+      okArmado = false
+      if (this.okApertado) this.okApertado = false
+      if (timerOk) {
+        this.$clearTimeout(timerOk)
+        timerOk = 0
+      }
     },
   },
   input: {

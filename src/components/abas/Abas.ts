@@ -43,6 +43,7 @@ export default Blits.Component('Abas', {
           :selecionada="$a.indice === $selecionada"
           :focada="$zona && $a.indice === $selecionada"
           :zona="$zona"
+          :pressionado="$pressionado && $zona && $a.indice === $selecionada"
           :alpha.transition="{value: $aberta && $a.indice < $selecionada ? 0 : 1, duration: $duracaoColuna}"
         />
       </Element>
@@ -52,6 +53,8 @@ export default Blits.Component('Abas', {
     selecionada: 0,
     /** foco nas abas */
     zona: false,
+    /** OK apertado com o foco nas abas */
+    pressionado: false,
     /** coluna aberta: os peeks da esquerda somem */
     aberta: false,
     /** deslize do trilho (0 com a tecla segurada) */

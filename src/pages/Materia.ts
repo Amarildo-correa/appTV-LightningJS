@@ -1,6 +1,7 @@
 import Blits from '@lightningjs/blits'
 
 import ItemNavegacao from '../components/navegacao/ItemNavegacao.ts'
+import { apertarOk } from '../app/okPress.ts'
 import { avisarMateriaAberta, registrarVoltar } from '../app/ponte.ts'
 import { buscarMateria } from '../services/agenciaBrasil.ts'
 import { cor, fonte } from '../theme/tokens.ts'
@@ -12,7 +13,7 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
  * Matéria (rota `#/materia/:id`, `id` = número do guid). Por ora mostra só o título e o
  * botão Voltar, que fica sempre com o foco.
  *
- * Voltar (tecla ou OK no botão): com histórico, o router volta à tela inicial, mantida
+ * Voltar (tecla, ou OK no botão: o botão encolhe ao apertar e volta ao soltar): com histórico, o router volta à tela inicial, mantida
  * viva (`keepAlive`) com o foco no mesmo cartão; aberta direto pelo link, sem histórico,
  * vai para a tela inicial. Se a matéria não estiver mais nos feeds, avisa no lugar do título.
  */
@@ -22,7 +23,15 @@ export default Blits.Component('Materia', {
   },
   template: `
     <Element w="1920" h="1080">
-      <ItemNavegacao x="196" y="46" :item="$botao" :focado="true" :aberta="true" :duracao="0" />
+      <ItemNavegacao
+        x="196"
+        y="46"
+        :item="$botao"
+        :focado="true"
+        :aberta="true"
+        :pressionado="$okApertado"
+        :duracao="0"
+      />
       <Text
         :content="$texto"
         :font="$familia"
@@ -47,6 +56,8 @@ export default Blits.Component('Materia', {
       estado: 'carregando',
       titulo: '',
       motivo: '',
+      /** OK apertado (keydown até keyup): o botão Voltar encolhe (app/okPress.ts) */
+      okApertado: false,
     }
   },
   computed: {
@@ -108,8 +119,8 @@ export default Blits.Component('Materia', {
     },
   },
   input: {
-    enter() {
-      this.voltar()
+    enter(e) {
+      return apertarOk(this, () => this.voltar(), e)
     },
     back() {
       this.voltar()

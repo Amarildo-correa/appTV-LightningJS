@@ -11,6 +11,8 @@ import Blits from '@lightningjs/blits'
 
 import type { CartaoVisao } from '../../domain/tipos.ts'
 
+import { duracaoPress, escalaPress } from '../comum/press.ts'
+
 /**
  * Trilho horizontal de cartões (design-system §5.4). O cartão em foco fica fixo na borda
  * do palco e quem desliza é o trilho. Só ficam montados o cartão anterior ao foco e os 3
@@ -35,6 +37,9 @@ export default Blits.Component('Linha', {
         :range="{from: $inicio, to: $fim}"
         key="$item.id"
         :x="$index * 800"
+        w="760"
+        h="549"
+        :scale.transition="{value: $index === $indice ? $escalaAlvo : 1, duration: $durPress, easing: 'ease-out'}"
       >
         <Text
           :content="$item.titulo"
@@ -96,8 +101,16 @@ export default Blits.Component('Linha', {
      * Os outros entram quando a tecla é solta.
      */
     enxuta: false,
+    /** OK apertado no cartão em foco desta linha: o cartão inteiro encolhe (docs/design-system.md) */
+    pressionado: false,
   },
   computed: {
+    escalaAlvo() {
+      return escalaPress(this.pressionado)
+    },
+    durPress() {
+      return duracaoPress(this.pressionado)
+    },
     inicio() {
       return this.enxuta && !this.ativa ? this.indice : Math.max(0, this.indice - 1)
     },

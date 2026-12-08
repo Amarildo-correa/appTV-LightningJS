@@ -87,6 +87,9 @@ export function proximoFoco(
       s = e.abaIndice === 0 ? entrarNav(e) : { ...e, abaIndice: e.abaIndice - 1 }
     } else if (tecla === 'down') {
       if (numLinhas > 0) s = { ...e, zona: 'cartoes' }
+    } else if (tecla === 'enter') {
+      // OK numa aba: o foco vai ao 1º cartão da aba (a seleção não muda).
+      if (numLinhas > 0) s = primeiroCartao(e)
     } else if (tecla === 'back') {
       s = entrarNav(e)
     }
@@ -100,6 +103,9 @@ export function proximoFoco(
       s = { ...e, navIndice: Math.min(e.navIndice + 1, ctx.nav.length - 1) }
     } else if (tecla === 'up') {
       s = { ...e, navIndice: Math.max(e.navIndice - 1, 0) }
+    } else if (tecla === 'enter' && e.navIndice === ctx.navInicio) {
+      // OK no Início: a coluna fecha e o foco vai ao 1º cartão (sem linhas, volta de onde veio).
+      s = numLinhas > 0 ? primeiroCartao(e) : { ...e, zona: e.zonaAnterior }
     } else if (tecla === 'right' || tecla === 'enter') {
       // Só o Início tem o que focar no palco; nos outros destinos o foco fica na coluna.
       if (e.navIndice === ctx.navInicio) s = { ...e, zona: e.zonaAnterior }
@@ -111,6 +117,11 @@ export function proximoFoco(
   }
 
   return { estado: s, efeito }
+}
+
+/** Foco no 1º cartão da 1ª linha (zona `cartoes`). */
+function primeiroCartao(e: EstadoFoco): EstadoFoco {
+  return comIndice({ ...e, zona: 'cartoes', linhaAtiva: 0 }, 0, 0)
 }
 
 function comIndice(e: EstadoFoco, linha: number, indice: number): EstadoFoco {

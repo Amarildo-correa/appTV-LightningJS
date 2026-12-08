@@ -285,3 +285,38 @@ test('qualidadeDoBuffer: pixels físicos até o palco; dpr ≥ 2 e ≥ 4 núcleo
   // Viewport zerada não escala, mesmo em 4K.
   assert.deepEqual(escalaDoPalco(0, 0, 1920, 1080, tv4k), { fator: 1, qualidade: 1 })
 })
+
+test('foco: OK numa aba leva ao 1º cartão, sem trocar a aba', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const naAba = ir(e0, 'down', 'right', 'up', 'up').estado
+  assert.equal(naAba.zona, 'abas')
+  const r = ir(naAba, 'enter')
+  assert.equal(r.estado.zona, 'cartoes')
+  assert.equal(r.estado.linhaAtiva, 0)
+  assert.equal(r.estado.indices[0], 0)
+  assert.equal(r.estado.abaSel, naAba.abaSel)
+  assert.equal(r.efeito, null)
+})
+
+test('foco: OK na aba sem linhas não faz nada', () => {
+  const e0: EstadoFoco = { ...estadoInicial(ABA_INICIAL, NAV_INICIO), zona: 'abas' }
+  const r = proximoFoco(e0, 'enter', { ...ctx, tamanhos: [] })
+  assert.equal(r.estado.zona, 'abas')
+  assert.equal(r.efeito, null)
+})
+
+test('foco: OK no Início da coluna fecha a coluna e vai ao 1º cartão', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const r = ir(e0, 'down', 'right', 'right', 'left', 'left', 'left', 'enter')
+  assert.equal(r.estado.zona, 'cartoes')
+  assert.equal(r.estado.linhaAtiva, 0)
+  assert.equal(r.estado.indices[0], 0)
+  assert.equal(r.efeito, null)
+})
+
+test('foco: OK em outro destino da coluna só avisa', () => {
+  const e0 = estadoInicial(ABA_INICIAL, NAV_INICIO)
+  const r = ir(e0, 'left', 'up', 'enter')
+  assert.equal(r.estado.zona, 'nav')
+  assert.deepEqual(r.efeito, { tipo: 'avisar', texto: avisoDestino('Busca') })
+})

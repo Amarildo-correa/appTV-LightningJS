@@ -118,7 +118,12 @@ export const duracao = {
    * Horizontal (cartões, abas) e vertical (linhas).
    */
   passoSegurado: { h: 200, v: 300 },
+  pressAperta: 90, // OK apertado: o item em foco encolhe (ease-out)
+  pressSolta: 120, // OK solto: volta a 1,0 (ease-out)
   continuo: 2000, // segurando há mais que isto: deslize em velocidade constante (linear)
 } as const
 
-export default { cor, fonte, tipo, geo, duracao }
+/** Escala do item em foco com o OK apertado (só `scale`, a partir do centro). */
+export const escala = { press: 0.96 } as const
+
+export default { cor, fonte, tipo, geo, duracao, escala }

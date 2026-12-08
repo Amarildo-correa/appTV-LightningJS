@@ -94,7 +94,7 @@ Para o Read on TV, o caminho seguro é o mesmo já usado no Voltar ([src/app/pon
 
 ## 6. Como replicar no Read on TV (Blits)
 
-> **Implementado em 08/12/2026:** clique curto, long press (menu de contexto do cartão) e tecla segurada em `src/pages/Inicio.ts` (`apertarOk`, `soltarOk`, `tecla`); zonas e ☰ em `src/domain/navegacao.ts`; painel em `src/components/navegacao/MenuContexto.ts`; ☰ no Android em `MainActivity.dispatchKeyEvent` → `window.readOnTV.menu()`. Tempos em `duracao` de `src/theme/tokens.ts`. O texto abaixo é o estudo que guiou a implementação.
+> **Implementado em 08/12/2026:** clique curto, long press (menu de contexto do cartão) e tecla segurada em `src/pages/Inicio.ts` (`apertarOk`, `soltarOk`, `tecla`); zonas e ☰ em `src/domain/navegacao.ts`; painel em `src/components/navegacao/MenuContexto.ts`; ☰ no Android em `MainActivity.dispatchKeyEvent` → `window.readOnTV.menu()`. Tempos em `duracao` de `src/theme/tokens.ts`. **Mudança posterior:** o OK passou a agir ao soltar (keyup) em qualquer zona, não só no cartão, para o retorno visual do aperto (`okApertado`, escala 0,96) aparecer antes de o foco mudar; só o cartão tem long press. OK numa aba ou no Início da coluna leva ao 1º cartão. O trecho "Só os elementos com ação longa passam a clicar no keyup" abaixo descreve o YouTube, não mais o app. O texto abaixo é o estudo que guiou a implementação.
 
 O Blits já dá as peças: o handler de `input` roda no keydown, inclusive nas repetições, e a função que ele **devolve** roda no keyup (só a última devolvida). `this.$setTimeout` cancela o timer sozinho quando o componente é destruído.
 Atenção: o `holdTimeout` do Blits **não** é long press. Ele só atrasa a troca de foco entre componentes enquanto a tecla está segurada.

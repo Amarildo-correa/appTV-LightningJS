@@ -46,8 +46,9 @@ const largurasDasLinhas = (elemento: unknown): number[] | null => {
  * Sublinhado do título do cartão em foco: um `Traco` (components/comum) por linha (até 2),
  * em foco. O `[u]` do Rich Text não serve: a espessura dele é fixa (fonte ÷ 20).
  *
- * Posição: o cartão em foco fica fixo no palco, então o traço também. Cada Traco fica no
- * topo da sua linha (o título termina em `geo.focoY + geo.faixaTitulo`) e se põe sob a
+ * Posição: o cartão em foco fica fixo no palco, então o traço também. O componente vai
+ * dentro do grupo do cartão em foco (y = `geo.focoY`, que escala junto no press do OK). Cada
+ * Traco fica no topo da sua linha (o título termina em `geo.faixaTitulo`) e se põe sob a
  * linha de base, à mesma distância dos outros traços. Para saber se o título tem
  * 1 ou 2 linhas e a largura de cada uma (cada traço vai até o fim da sua linha), um Text invisível (alpha 0,001: o renderer só faz layout
  * com alpha > 0) repete o título com o mesmo estilo e mede no `@loaded`.
@@ -109,7 +110,7 @@ export default Blits.Component('SublinhadoTitulo', {
       return geo.foto.w
     },
     base() {
-      return geo.focoY + geo.faixaTitulo
+      return geo.faixaTitulo
     },
     /** topo da última linha do título */
     yUltima() {
