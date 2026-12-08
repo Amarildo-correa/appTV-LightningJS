@@ -12,6 +12,7 @@ Levantamento feito em **07/12/2026**. Versões e links podem mudar: confira ante
 | [ecossistema-e-versoes.md](ecossistema-e-versoes.md) | Pacotes npm, versões, o que é Lightning 2 × 3, SolidTV, RDK/Firebolt, e o que evitar |
 | [arquitetura-clientes-api.md](arquitetura-clientes-api.md) | Direção futura: clientes com contrato OpenAPI (REST, JSON), BFF, cache e pré-carga do próximo conteúdo |
 | [teclas-youtube-tv.md](teclas-youtube-tv.md) | Como o YouTube na TV trata teclas (clique curto, long press, repetição do D-pad, ☰) e como replicar no Blits |
+| [prompt-feedback-press.md](prompt-feedback-press.md) | Prompt de implementação do feedback visual do OK ("press", escala 0,96) no cartão |
 
 ## Ordem de consulta recomendada
 
