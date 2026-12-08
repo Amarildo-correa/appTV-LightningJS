@@ -33,7 +33,7 @@ export default Blits.Component('ColunaNavegacao', {
   },
   template: `
     <Element w="480" h="1080">
-      <Logo :aberta="$aberta" :duracao="$duracao" />
+      <Logo :aberta="$aberta" :duracao="$duracao" :liberada="$liberada" />
       <ItemNavegacao
         :for="n in $itens"
         key="$n.id"
@@ -45,6 +45,7 @@ export default Blits.Component('ColunaNavegacao', {
         :aberta="$aberta"
         :pressionado="$pressionado && $aberta && $n.indice === $ativo"
         :duracao="$duracao"
+        :liberada="$liberada"
       />
     </Element>
   `,
@@ -56,6 +57,8 @@ export default Blits.Component('ColunaNavegacao', {
     /** OK apertado com o foco na coluna */
     pressionado: false,
     duracao: 280,
+    /** a moldura do Início já se revelou (app/revelacao.ts) */
+    liberada: true,
   },
   state() {
     return {

@@ -32,6 +32,7 @@ import { registrarVoltar } from '../app/ponte.ts'
 import { reduzido } from '../app/movimento.ts'
 import { esqueletoHtmlAberto, tirarEsqueletoHtml } from '../app/esqueletoHtml.ts'
 import { apertarOk, cancelarOk, type OpcoesOk } from '../app/okPress.ts'
+import { esperarGrupo, parteNav } from '../app/revelacao.ts'
 import { transicaoPress } from '../components/comum/press.ts'
 import { duracao, geo } from '../theme/tokens.ts'
 
@@ -45,6 +46,9 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
 let porAba: Record<string, Materia[]> = {}
 
 const inicial = estadoInicial(ABA_INICIAL, NAV_INICIO)
+
+/** Partes da moldura que se revelam juntas (app/revelacao.ts): logo, coluna e abas. */
+const PARTES_MOLDURA = ['logo', 'abas'].concat(NAV.map((n) => parteNav(n.id)))
 
 /**
  * Botão em foco na tela de cada destino (índice em NAV): a memória de foco das telas. Fora do
@@ -101,6 +105,7 @@ export default Blits.Component('Inicio', {
           :duracao="$durNav"
           :duracaoColuna="$durColuna"
           :pressionado="$okApertado && $zona === 'abas'"
+          :liberada="$molduraLiberada"
         />
         <Element w="1704" h="1080" clipping="true">
           <Element
@@ -214,6 +219,7 @@ export default Blits.Component('Inicio', {
         :aberta="$aberta"
         :pressionado="$okApertado && $zona === 'nav'"
         :duracao="$durColuna"
+        :liberada="$molduraLiberada"
       />
       <MenuContexto
         :aberto="$zona === 'contexto'"
@@ -233,6 +239,8 @@ export default Blits.Component('Inicio', {
        */
       estado: esqueletoHtmlAberto ? 'esqueleto' : 'carregando',
       motivo: '',
+      /** logo, coluna e abas já trocaram o esqueleto pelo conteúdo, juntas (app/revelacao.ts) */
+      molduraLiberada: false,
       // Estado do foco (mesmos campos de EstadoFoco; os índices ficam em cada linha).
       zona: inicial.zona,
       zonaAnterior: inicial.zonaAnterior,
@@ -328,6 +336,12 @@ export default Blits.Component('Inicio', {
     },
   },
   hooks: {
+    init() {
+      // No init, antes das partes existirem: nenhum aviso de "pronta" se perde.
+      esperarGrupo(this, PARTES_MOLDURA, duracao.prazoMoldura, () => {
+        this.molduraLiberada = true
+      })
+    },
     ready() {
       // Acesso ao estado pelos testes no navegador: no dev, ou no build com ?teste=1.
       if (import.meta.env.DEV || /[?&]teste=1/.test(location.search)) window.__inicio = this

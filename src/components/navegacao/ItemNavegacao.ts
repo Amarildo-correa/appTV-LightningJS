@@ -10,6 +10,7 @@ import type { Destino } from '../../domain/tipos.ts'
 
 import Traco from '../comum/Traco.ts'
 import { computedPress, propsPress } from '../comum/press.ts'
+import { computedRevelacao, parteNav, propsRevelacao, watchRevelacao } from '../../app/revelacao.ts'
 import { corDoEstado } from '../../theme/tokens.ts'
 
 /**
@@ -20,42 +21,46 @@ import { corDoEstado } from '../../theme/tokens.ts'
  * Traço (components/comum/Traco.ts) sob a linha de base do rótulo: só sob o ícone com a
  * coluna fechada, até o fim do rótulo com ela aberta.
  *
- * Esqueleto (tokens `esqueleto.nav`): um quadrado estático no lugar do ícone até a textura chegar.
+ * Esqueleto (tokens `esqueleto.nav`): um quadrado estático no lugar do ícone até a textura
+ * chegar e a moldura se revelar junta (app/revelacao.ts). Até lá os ícones ficam com alpha
+ * 0,001, não 0, para a textura carregar.
  */
 export default Blits.Component('ItemNavegacao', {
   template: `
     <Element w="320" h="72">
       <Element w="320" h="72" :scale.transition="$transicao">
         <Element
-          :show="$mostrarEsqueleto"
+          :show="!$revelada"
           x="$$theme.get('esqueleto.nav.x')"
           y="$$theme.get('esqueleto.nav.y')"
           w="$$theme.get('esqueleto.nav.lado')"
           h="$$theme.get('esqueleto.nav.lado')"
           color="$$theme.get('cor.neutro')"
         />
-        <Element
-          :src="'icons/' + $item.icone + '.svg'"
-          x="17"
-          y="15"
-          w="42"
-          h="42"
-          :alpha="$solido ? 0 : 1"
-          :color="$corItem"
-          @loaded="$contornoCarregou"
-          @error="$contornoCarregou"
-        />
-        <Element
-          :src="$srcSolido"
-          x="17"
-          y="15"
-          w="42"
-          h="42"
-          :alpha="$solido ? 1 : 0"
-          :color="$corItem"
-          @loaded="$solidoCarregou"
-          @error="$solidoCarregou"
-        />
+        <Element :alpha="$revelada ? 1 : 0.001">
+          <Element
+            :src="'icons/' + $item.icone + '.svg'"
+            x="17"
+            y="15"
+            w="42"
+            h="42"
+            :alpha="$solido ? 0 : 1"
+            :color="$corItem"
+            @loaded="$contornoCarregou"
+            @error="$contornoCarregou"
+          />
+          <Element
+            :src="$srcSolido"
+            x="17"
+            y="15"
+            w="42"
+            h="42"
+            :alpha="$solido ? 1 : 0"
+            :color="$corItem"
+            @loaded="$solidoCarregou"
+            @error="$solidoCarregou"
+          />
+        </Element>
         <Text
           :content="$item.rotulo"
           font="$$theme.get('fonte.semi')"
@@ -81,7 +86,7 @@ export default Blits.Component('ItemNavegacao', {
     Traco,
   },
   props: {
-    item: {} as Pick<Destino, 'rotulo' | 'icone' | 'solido'>,
+    item: {} as Pick<Destino, 'id' | 'rotulo' | 'icone' | 'solido'>,
     /** destino atual (o último item focado) */
     ativo: false,
     focado: false,
@@ -91,6 +96,8 @@ export default Blits.Component('ItemNavegacao', {
     duracao: 280,
     /** `pressionado`: OK apertado neste item (só o item em foco), ver comum/press.ts */
     ...propsPress,
+    /** `liberada`: a moldura do Início já se revelou (app/revelacao.ts) */
+    ...propsRevelacao,
   },
   state() {
     return {
@@ -101,10 +108,14 @@ export default Blits.Component('ItemNavegacao', {
     }
   },
   computed: {
-    /** Esqueleto (quadrado estático em `neutro`) até o ícone à vista carregar. */
-    mostrarEsqueleto() {
-      return !(this.solido ? this.solidoPronto : this.contornoPronto)
+    /** ícone à vista carregado (ou falhou) */
+    pronta() {
+      return this.solido ? this.solidoPronto : this.contornoPronto
     },
+    parte() {
+      return parteNav(this.item.id)
+    },
+    ...computedRevelacao,
     alphaRotulo() {
       // 0,001 até medir: o renderer só gera o layout de texto com alpha > 0.
       if (this.aberta) return 1
@@ -122,6 +133,9 @@ export default Blits.Component('ItemNavegacao', {
     corItem() {
       return corDoEstado(this.focado, this.ativo || this.aberta)
     },
+  },
+  watch: {
+    ...watchRevelacao,
   },
   methods: {
     contornoCarregou() {

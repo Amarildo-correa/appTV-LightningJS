@@ -3,6 +3,7 @@ import Blits from '@lightningjs/blits'
 import Aba from './Aba.ts'
 import EsqueletoAbas from './EsqueletoAbas.ts'
 import { ABAS } from '../../domain/catalogo.ts'
+import { computedRevelacao, propsRevelacao, watchRevelacao } from '../../app/revelacao.ts'
 
 /** Cada aba: texto + 2 × 28 de padding; 12 px entre abas. */
 const PADDING = 56
@@ -21,7 +22,8 @@ const abas = ABAS.map((a, i) => ({ id: a.id, rotulo: a.rotulo, indice: i }))
  *
  * As larguras chegam pelo evento `abaMedida`, uma vez por aba, quando o texto fica pronto.
  * Até lá o trilho fica com alpha 0,001, não 0: o renderer só gera o layout de um texto
- * cujo pai tem alpha > 0 (CoreTextNode.allowTextGeneration).
+ * cujo pai tem alpha > 0 (CoreTextNode.allowTextGeneration). O esqueleto sai quando as
+ * abas estão medidas e a moldura do Início se revela junta (app/revelacao.ts).
  */
 export default Blits.Component('Abas', {
   components: {
@@ -30,11 +32,11 @@ export default Blits.Component('Abas', {
   },
   template: `
     <Element w="1920" h="110" clipping="true">
-      <EsqueletoAbas :show="$esperando" y="54" />
+      <EsqueletoAbas :show="!$revelada" y="54" />
       <Element
         y="54"
-        :x.transition="{value: $trilhoX, duration: $pronto ? $duracao : 0, easing: 'ease-out'}"
-        :alpha="$pronto ? 1 : 0.001"
+        :x.transition="{value: $trilhoX, duration: $pronta ? $duracao : 0, easing: 'ease-out'}"
+        :alpha="$revelada ? 1 : 0.001"
       >
         <Aba
           :for="a in $abas"
@@ -62,6 +64,7 @@ export default Blits.Component('Abas', {
     /** deslize do trilho (0 com a tecla segurada) */
     duracao: 180,
     duracaoColuna: 280,
+    ...propsRevelacao,
   },
   state() {
     return {
@@ -69,18 +72,20 @@ export default Blits.Component('Abas', {
       /** x de cada aba dentro do trilho */
       posicoes: abas.map(() => 0),
       larguraTotal: 0,
-      pronto: false,
+      /** todas as abas medidas (a fonte chegou) */
+      pronta: false,
+      parte: 'abas',
     }
   },
   computed: {
-    /** fonte ainda não chegou (nem todas as abas medidas): mostra o esqueleto */
-    esperando() {
-      return !this.pronto
-    },
+    ...computedRevelacao,
     trilhoX() {
       if (this.larguraTotal <= CABE) return PALCO_X
       return PALCO_X - this.posicoes[this.selecionada]
     },
+  },
+  watch: {
+    ...watchRevelacao,
   },
   hooks: {
     init() {
@@ -90,7 +95,7 @@ export default Blits.Component('Abas', {
         if (larguras[m.indice] === undefined) medidas++
         larguras[m.indice] = m.largura + PADDING
         if (medidas < abas.length) return
-        // Todas medidas: calcula as posições de uma vez. `pronto` vem depois das posições,
+        // Todas medidas: calcula as posições de uma vez. `pronta` vem depois das posições,
         // para o 1º posicionamento do trilho ser na hora (duração 0), sem deslizar.
         const posicoes: number[] = []
         let x = 0
@@ -100,7 +105,7 @@ export default Blits.Component('Abas', {
         }
         this.posicoes = posicoes
         this.larguraTotal = x - VAO
-        this.pronto = true
+        this.pronta = true
       })
     },
   },
