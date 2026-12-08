@@ -13,6 +13,7 @@ Prioridade do projeto: TV fraca e antiga. Medido no Chromium 52.0.2743.0 (build 
 7. **`index.html` sem `<style>` inline**, usando atributos `style`: evita o erro intermitente `vite:html-inline-proxy` no Windows (letra do drive).
 8. **Inspetor** só com `?inspetor=1` no dev (o texto espelhado no DOM aparecia sobre o canvas).
 9. **Fallback Canvas sem WebGL.** WebGL (texto MSDF) é o padrão. Quando o Chromium não entrega o contexto (WebGL na lista de bloqueio em TV de entrada; no emulador `GoogleTV_Limited_Hardware`: `EGL_BAD_CONFIG: no ES 3.2 support` e `WebGL1 blocklisted`), o app sobe com `renderMode: 'canvas'` e as fontes como web fonts (`.ttf`). Sem isso, o renderer lança `Unable to create WebGL context` e o APK fica na tela de carregamento. A detecção fica em `src/app/webgl.ts`, e `?canvas=1` força o fallback. Se o WebGL falhar depois (o renderer não cria o contexto, ou o contexto cai e não volta em 10 s, o prazo de recuperação do renderer), o app recarrega com `?canvas=1` na mesma rota. Os dois backends entram no bundle (sem `blits.renderMode` no `vite.config.ts`).
+10. **Sem animação em aparelho fraco** (padrão do YouTube na TV, que escolhe o nível de animação pelo aparelho): com 2 núcleos lógicos ou menos (`navigator.hardwareConcurrency`), o app liga o movimento reduzido de `src/app/movimento.ts`, o mesmo do `prefers-reduced-motion`. Deslizes, piscadas e press passam a mudar de uma vez. A cadência da tecla segurada continua a mesma.
 
 ## Achados do Blits/renderer
 
