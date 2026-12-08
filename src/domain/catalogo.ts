@@ -144,9 +144,9 @@ for (let i = 0; i < NAV.length; i++) {
  * têm ação nesta prévia (mostram o recado).
  */
 export const ACOES_CARTAO: AcaoCartao[] = [
-  { id: 'ler', rotulo: 'Ler', icone: 'ler', solido: false },
-  { id: 'salvar', rotulo: 'Salvar', icone: 'biblioteca', solido: false },
-  { id: 'ocultar', rotulo: 'Ocultar', icone: 'ocultar', solido: false },
+  { id: 'ler', rotulo: 'Ler', icone: 'ler' },
+  { id: 'salvar', rotulo: 'Salvar', icone: 'biblioteca' },
+  { id: 'ocultar', rotulo: 'Ocultar', icone: 'ocultar' },
 ]
 
 /** Matérias por linha (trilho). */

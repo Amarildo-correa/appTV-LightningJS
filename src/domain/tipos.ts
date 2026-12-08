@@ -79,9 +79,8 @@ export interface Tela {
 export interface AcaoCartao {
   id: string
   rotulo: string
-  /** Nome do arquivo em public/icons (só contorno: `solido: false`). */
+  /** Nome do arquivo em public/icons (`<icone>.svg` e `<icone>-solido.svg`). */
   icone: string
-  solido: false
 }
 
 /**
