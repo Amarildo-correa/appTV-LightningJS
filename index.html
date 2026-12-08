@@ -67,6 +67,34 @@
       <div style="position: absolute; left: 95.208%; top: 83.148%; width: 11.51%; height: 1.852%; background: #303030"></div>
       <div style="position: absolute; left: 95.208%; top: 87.778%; width: 38.333%; height: 34.074%; background: #303030"></div>
     </div>
+    <!-- Esqueleto da matéria (aberta direto, ex.: deep link): mesma caixa, desenho próprio,
+         nas posições de EsqueletoMateria.ts (tokens `esqueletoMateria`). Escondido até o
+         script abaixo escolher. -->
+    <div
+      id="esqueleto-materia"
+      style="display: none; position: absolute; top: 0; right: 0; bottom: 0; left: 0; margin: auto; width: 100vw; height: 56.25vw; max-width: 177.778vh; max-height: 100vh; overflow: hidden; z-index: 1; background: #121212"
+    >
+      <div style="position: absolute; left: 11.25%; top: 13.889%; width: 65.625%; height: 4.444%; background: #303030"></div>
+      <div style="position: absolute; left: 11.25%; top: 20.37%; width: 43.75%; height: 4.444%; background: #303030"></div>
+      <div style="position: absolute; left: 11.25%; top: 28.704%; width: 16.667%; height: 2.407%; background: #303030"></div>
+      <div style="position: absolute; left: 11.25%; top: 35.556%; width: 38.333%; height: 38.333%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 35.556%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 40.37%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 45.185%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 50%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 54.815%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 59.63%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 64.444%; width: 35.833%; height: 2.222%; background: #303030"></div>
+      <div style="position: absolute; left: 52.917%; top: 69.259%; width: 21.875%; height: 2.222%; background: #303030"></div>
+    </div>
+    <!-- Escolhe o esqueleto pela rota antes da primeira pintura. ES5 puro: não passa pelo
+         build legado e precisa rodar no Chrome 52. -->
+    <script>
+      if (location.hash.indexOf('#/materia/') === 0) {
+        document.getElementById('esqueleto').style.display = 'none'
+        document.getElementById('esqueleto-materia').style.display = 'block'
+      }
+    </script>
     <script type="module" src="src/index.ts"></script>
   </body>
 </html>

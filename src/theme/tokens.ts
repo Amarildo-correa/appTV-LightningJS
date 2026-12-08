@@ -74,6 +74,19 @@ export const esqueleto = {
   aba: { x: 244, y: 17, w: 160, h: 22, passo: 220, quantidade: 7 },
 } as const
 
+/**
+ * Esqueleto da matéria (components/conteudo/EsqueletoMateria.ts e `#esqueleto-materia` do
+ * index.html, nas mesmas posições): desenho próprio, estático, que não segue a tela real.
+ * Duas barras de título, uma linha de apoio, a foto à esquerda e linhas de texto à direita
+ * (a última mais curta).
+ */
+export const esqueletoMateria = {
+  titulo: { x: 216, y: 150, h: 48, larguras: [1260, 840], passo: 70 },
+  apoio: { x: 216, y: 310, w: 320, h: 26 },
+  foto: { x: 216, y: 384, w: 736, h: 414 },
+  texto: { x: 1016, y: 384, w: 688, h: 24, passo: 52, linhas: 8, ultima: 420 },
+} as const
+
 const RAIL = 208
 const RAIL_ABERTA = 480
 

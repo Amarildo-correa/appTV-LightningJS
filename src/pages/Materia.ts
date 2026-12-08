@@ -1,5 +1,6 @@
 import Blits from '@lightningjs/blits'
 
+import EsqueletoMateria from '../components/conteudo/EsqueletoMateria.ts'
 import ItemNavegacao from '../components/navegacao/ItemNavegacao.ts'
 import { apertarOk } from '../app/okPress.ts'
 import { tirarEsqueletoHtml } from '../app/esqueletoHtml.ts'
@@ -20,10 +21,12 @@ const narrador = typeof location !== 'undefined' && /[?&]narrador=1/.test(locati
  */
 export default Blits.Component('Materia', {
   components: {
+    EsqueletoMateria,
     ItemNavegacao,
   },
   template: `
     <Element w="1920" h="1080">
+      <EsqueletoMateria :show="$estado === 'carregando'" />
       <ItemNavegacao
         x="196"
         y="46"
@@ -67,7 +70,8 @@ export default Blits.Component('Materia', {
       if (this.estado === 'ausente') return 'Esta matéria não está mais na lista da Agência Brasil.'
       if (this.estado === 'erro')
         return 'Não foi possível carregar a Agência Brasil (' + this.motivo + ').'
-      return 'Carregando…'
+      // Carregando: o esqueleto (EsqueletoMateria) no lugar do texto.
+      return ''
     },
     // Título: negrito 56/70. Avisos: no tamanho do aviso de erro da tela inicial.
     familia() {
