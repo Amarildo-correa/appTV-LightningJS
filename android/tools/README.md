@@ -27,7 +27,6 @@ npm run android:abrir        # instala o debug e abre o preview do PC (http://10
 npm run android:abrir -- servidor            # abre o URL_APP (GitHub Pages)
 npm run android:abrir -- "https://amarildo-correa.github.io/appTV-LightningJS/?fps=1&teste=1"
 npm run android:medir -- 3   # 3 rodadas de 30 toques de seta, 250 ms entre eles
-npm run android:enter   # Enter do PC no emulador sem a repetição do Windows, como o Extended Controls (Pause liga/desliga)
 ```
 
 Release: `cd android && gradlew bundleRelease` (a Play exige AAB, TV-G1) ou `assembleRelease`. A assinatura de release não está configurada: o artefato sai sem assinatura.

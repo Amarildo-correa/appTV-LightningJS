@@ -20,8 +20,7 @@
     "typecheck": "tsc --noEmit",
     "android:build": "cd android && gradlew assembleDebug",
     "android:abrir": "bash android/tools/abrir.sh",
-    "android:medir": "node android/tools/medir.mjs",
-    "android:enter": "powershell -NoProfile -ExecutionPolicy Bypass -File android/tools/enter-emulador.ps1"
+    "android:medir": "node android/tools/medir.mjs"
   },
   "dependencies": {
     "@lightningjs/blits": "^2.17.1"
