@@ -7,9 +7,12 @@ import type { Settings } from '@lightningjs/blits'
 import { escalaDoPalco } from '../domain/escala.ts'
 import { escalaAtual } from './painel.ts'
 import { TECLAS } from './teclas.ts'
+import { temWebGL } from './webgl.ts'
 import { cor, fonte } from '../theme/tokens.ts'
 
 const dev = import.meta.env.DEV
+
+type Fonte = NonNullable<Settings['fonts']>[number]
 
 /** `?fps=1` mostra o FPS no console; `?narrador=1` liga a leitura em voz alta; `?inspetor=1` (dev). */
 const parametro = (nome: string): boolean =>
@@ -17,6 +20,24 @@ const parametro = (nome: string): boolean =>
 
 // Viewport em px CSS (já descontada a densidade): 1920×1080 numa TV a 160 dpi, 960×540 a 320.
 const escala = typeof window === 'undefined' ? escalaDoPalco(1920, 1080, 1920, 1080) : escalaAtual()
+
+// WebGL quando há; sem ele (WebGL bloqueado pelo Chromium em TV de entrada), renderer Canvas.
+// `?canvas=1` força o Canvas para testar o fallback num navegador com WebGL.
+const webgl = typeof window === 'undefined' || (!parametro('canvas') && temWebGL())
+
+// Texto MSDF: um atlas por peso, desenhado em quads com um shader só. O Canvas criaria
+// uma textura por bloco de texto (cerca de 60 na tela), caro em memória de GPU.
+const fontesMsdf = [
+  { family: fonte.media, type: 'msdf', file: 'fonts/Inter-Medium.ttf' },
+  { family: fonte.semi, type: 'msdf', file: 'fonts/Inter-SemiBold.ttf' },
+  { family: fonte.negrito, type: 'msdf', file: 'fonts/Inter-Bold.ttf' },
+] satisfies Fonte[]
+// O renderer Canvas não desenha MSDF: usa as mesmas fontes como web fonts (.ttf).
+const fontesWeb = [
+  { family: fonte.media, type: 'web', file: 'fonts/Inter-Medium.ttf' },
+  { family: fonte.semi, type: 'web', file: 'fonts/Inter-SemiBold.ttf' },
+  { family: fonte.negrito, type: 'web', file: 'fonts/Inter-Bold.ttf' },
+] satisfies Fonte[]
 
 export const configuracao: Settings = {
   w: 1920,
@@ -29,13 +50,8 @@ export const configuracao: Settings = {
   debugLevel: dev ? 1 : 0,
   canvasColor: cor.fundo,
   defaultFont: fonte.media,
-  // Texto MSDF: um atlas por peso, desenhado em quads com um shader só. O Canvas criaria
-  // uma textura por bloco de texto (cerca de 60 na tela), caro em memória de GPU.
-  fonts: [
-    { family: fonte.media, type: 'msdf', file: 'fonts/Inter-Medium.ttf' },
-    { family: fonte.semi, type: 'msdf', file: 'fonts/Inter-SemiBold.ttf' },
-    { family: fonte.negrito, type: 'msdf', file: 'fonts/Inter-Bold.ttf' },
-  ],
+  renderMode: webgl ? 'webgl' : 'canvas',
+  fonts: webgl ? fontesMsdf : fontesWeb,
   keymap: TECLAS,
   // Proxy existe desde o Chrome 49; dentro do alvo (Chromium 52).
   reactivityMode: 'Proxy',

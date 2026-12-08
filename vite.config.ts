@@ -14,9 +14,8 @@ import blitsVitePlugins from '@lightningjs/blits/vite'
 const ALVO_LEGADO = ['chrome >= 52']
 
 /**
- * Tira do build as fontes-fonte: o .ttf e o charset (.config.json) só servem para o
- * plugin do Blits gerar o atlas MSDF; em execução só o .msdf.json e o .msdf.png são
- * pedidos. São ~1,2 MB a menos no pacote instalado na TV.
+ * Tira do build o charset (.config.json), que só serve para o plugin do Blits gerar o
+ * atlas MSDF. O .ttf fica: é a web font do renderer Canvas (fallback sem WebGL).
  */
 const semFontesFonte = {
   name: 'read-on-tv:sem-fontes-fonte',
@@ -24,7 +23,7 @@ const semFontesFonte = {
   closeBundle() {
     const pasta = join('dist', 'fonts')
     for (const arquivo of readdirSync(pasta)) {
-      if (/\.ttf$|\.config\.json$/.test(arquivo)) rmSync(join(pasta, arquivo))
+      if (/\.config\.json$/.test(arquivo)) rmSync(join(pasta, arquivo))
     }
   },
 }
@@ -44,10 +43,8 @@ export default defineConfig(({ command }) => ({
       }),
     semFontesFonte,
   ].filter(Boolean),
-  // Só o backend WebGL no bundle: o Canvas não é usado (ver docs/desempenho.md).
-  blits: {
-    renderMode: 'webgl',
-  },
+  // Sem `blits.renderMode`: os dois backends entram no bundle. WebGL é o padrão e o Canvas
+  // é o fallback quando o aparelho não tem WebGL (src/app/webgl.ts, docs/desempenho.md).
   resolve: {
     mainFields: ['browser', 'module', 'jsnext:main', 'jsnext'],
   },

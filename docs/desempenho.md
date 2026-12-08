@@ -9,9 +9,10 @@ Prioridade do projeto: TV fraca e antiga. Medido no Chromium 52.0.2743.0 (build 
 3. **Moldura de foco única** no palco, em vez de 2 retângulos por cartão.
 4. **Tecla segurada** (padrão do YouTube na TV, [teclas-youtube-tv.md](teclas-youtube-tv.md)): um passo por animação, 200 ms na horizontal e 300 ms na vertical, e o deslize dura o passo. As repetições que chegam antes são descartadas, sem fila. São ~5 passos/s, contra até 20 com o descarte por quadro (rAF) usado antes, então há menos linhas e cartões montados por segundo. A prop `enxuta` da `Linha` tira o cartão adiantado e, nas linhas fora de foco, o anterior; os demais montam ao soltar a tecla. Os FPS da tabela abaixo foram medidos com o modelo anterior (rAF, deslize desligado) e não foram refeitos.
 5. **Virtualização** das linhas e `gpuMemory` com teto de 96 MB: o renderer não redimensiona imagens, e cada foto de 1170×700 ocupa ~3,3 MB de GPU.
-6. **Build enxuto:** sem `.ttf` nem `.config.json` das fontes (~1,2 MB a menos); `dist` com 1,8 MB (era 3,0 MB).
+6. **Build enxuto:** sem o `.config.json` das fontes. Os `.ttf` ficam (cerca de 1,2 MB) por serem as web fonts do fallback Canvas (item 9).
 7. **`index.html` sem `<style>` inline**, usando atributos `style`: evita o erro intermitente `vite:html-inline-proxy` no Windows (letra do drive).
 8. **Inspetor** só com `?inspetor=1` no dev (o texto espelhado no DOM aparecia sobre o canvas).
+9. **Fallback Canvas sem WebGL.** WebGL (texto MSDF) é o padrão. Quando o Chromium não entrega o contexto (WebGL na lista de bloqueio em TV de entrada; no emulador `GoogleTV_Limited_Hardware`: `EGL_BAD_CONFIG: no ES 3.2 support` e `WebGL1 blocklisted`), o app sobe com `renderMode: 'canvas'` e as fontes como web fonts (`.ttf`). Sem isso, o renderer lança `Unable to create WebGL context` e o APK fica na tela de carregamento. A detecção fica em `src/app/webgl.ts`, e `?canvas=1` força o fallback. Os dois backends entram no bundle (sem `blits.renderMode` no `vite.config.ts`).
 
 ## Achados do Blits/renderer
 
